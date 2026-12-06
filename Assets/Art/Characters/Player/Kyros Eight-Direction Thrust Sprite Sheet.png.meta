@@ -1,0 +1,1254 @@
+fileFormatVersion: 2
+guid: 0c8e4d42065197446a183971d8763c7b
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8228920067626089907
+    second: Kyros Eight-Direction Thrust Sprite Sheet_0
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 0
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1035
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4240141cc00dcd80800000000000000
+      internalID: -8228920067626089907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_1
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 1035
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8bad93971c0394c4cb78577574cc9a44
+      internalID: -1114107550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_2
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 1035
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b0adacecf3e1f644bc1e294e3637570
+      internalID: 170096091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_3
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 1035
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11450dbc09d297e49b53f6a34ced2b2a
+      internalID: 609351636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_4
+      rect:
+        serializedVersion: 2
+        x: 884
+        y: 1035
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ade625e675b9e6429a681824fa5777d
+      internalID: -1725961726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_5
+      rect:
+        serializedVersion: 2
+        x: 1105
+        y: 1035
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56919cd39bd23c548a9269dd1c1cbf27
+      internalID: 1856644753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 888
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e21e86c8381a6345acc659304a4fd35
+      internalID: 1909187836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_7
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 888
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7ac628cd6f316b49ba2719f3d0a16d8
+      internalID: -1148028704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_8
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 888
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74712568401a492488bcdd9d6517c39a
+      internalID: 1401857545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_9
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 888
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 574ef4975e8c79846ad28af4e8c4a1fe
+      internalID: 1985366836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_10
+      rect:
+        serializedVersion: 2
+        x: 884
+        y: 888
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f45c083d8f42dfb4b8f42070ec5e5877
+      internalID: 1132032874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_11
+      rect:
+        serializedVersion: 2
+        x: 1105
+        y: 888
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94db1aa6635a86d4ba36945789cda816
+      internalID: -2144790012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 741
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58f51cdbd9da6ec43b124fd7c9c6ea50
+      internalID: 518285839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_13
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 741
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5365a296593bcd344af29af92fec9215
+      internalID: 684308674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_14
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 741
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1cd1656a98f9dc74c99f7f103f31d4b2
+      internalID: -547086405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_15
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 741
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d57b1e2bdeec3f4fac2f61b58ddba3f
+      internalID: 307103565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_16
+      rect:
+        serializedVersion: 2
+        x: 884
+        y: 741
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49c0744caa61b184fa9dc2dd81400525
+      internalID: -1945782979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_17
+      rect:
+        serializedVersion: 2
+        x: 1105
+        y: 741
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87573ab367e65ab43b023ed7b2cea3ab
+      internalID: -1200806838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 594
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 385b3ffa027a52c4cb3d8cef621a96c9
+      internalID: -716148579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_19
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 594
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 73f5e1611f4ab2f4cb7ce0d3da42bda1
+      internalID: 1819138779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_20
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 594
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b462ea52ca9913a458fb37da76f62c2a
+      internalID: 1270941437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_21
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 594
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 320b6b4421d7d2645bc2c442bf319cfa
+      internalID: -1084046609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_22
+      rect:
+        serializedVersion: 2
+        x: 884
+        y: 594
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db0ad884a4cf5424289638f7db55bfdf
+      internalID: -496190580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_23
+      rect:
+        serializedVersion: 2
+        x: 1105
+        y: 594
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c2383323f526ff4f80d92bf374a0195
+      internalID: -1450347999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 447
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d983fba7215d4624ba21595477048ed5
+      internalID: 1660980739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_25
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 447
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7737ee16c30bb29408dce113c1991c50
+      internalID: 556073555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_26
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 447
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 579fb11ce72bb324d93a8c4bfe66c0da
+      internalID: 1707819689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_27
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 447
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a888c78e9d454b142a3ff001f22d50d3
+      internalID: -1649230154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_28
+      rect:
+        serializedVersion: 2
+        x: 884
+        y: 447
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7018a62f1e7ce2847aa001cf660bf874
+      internalID: -1040106825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_29
+      rect:
+        serializedVersion: 2
+        x: 1105
+        y: 447
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 620283574d41e254c80587337a8bb743
+      internalID: 1252716225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_30
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 300
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37bd03e15a88a6c478573e51d398ef25
+      internalID: -80266284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_31
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 300
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63ecd66e9e61aa041a26efb4cf7c513f
+      internalID: -1637337538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_32
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 300
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca64cb4a3fbba68488de825b01541686
+      internalID: -1436284897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_33
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 300
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 322de4a601d8b85408fb63f5a27202aa
+      internalID: -1366412603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_34
+      rect:
+        serializedVersion: 2
+        x: 884
+        y: 300
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01b4ddb3e1dfce14ca65d4df51bff984
+      internalID: 411080199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_35
+      rect:
+        serializedVersion: 2
+        x: 1105
+        y: 300
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 932f2b31d24aa944b80c0a49b74dbc71
+      internalID: -425600196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_36
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 153
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d5af91bb6f23101499423a400efa9f88
+      internalID: -943353806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_37
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 153
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddfb8b90d5645734f8c9737a4f440431
+      internalID: 220038443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_38
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 153
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31c612520fcb9d24eb461822a41562d2
+      internalID: -1037660053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_39
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 153
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9800ce45b498e2e479e45324246220fd
+      internalID: -2003608769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_40
+      rect:
+        serializedVersion: 2
+        x: 884
+        y: 153
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e71a93e5ece9f54ebc5e8d13faddb15
+      internalID: 308721969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_41
+      rect:
+        serializedVersion: 2
+        x: 1105
+        y: 153
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69fa1abb5beb88f4fa998aef830ed343
+      internalID: 536166968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_42
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 6
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e05bab2e228365c4190a1506d2958b2c
+      internalID: -782674244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_43
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 6
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb532c33b7cba8740b4664a872a10b16
+      internalID: 255970835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_44
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 6
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ebecc28015d0474e93baadf38f501a5
+      internalID: -1659243260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_45
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 6
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea0ede60d6961884aa3937bdddf87922
+      internalID: 1592532492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_46
+      rect:
+        serializedVersion: 2
+        x: 884
+        y: 6
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 305fb2a12b28eb5478138a14f762a8e6
+      internalID: -50802079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kyros Eight-Direction Thrust Sprite Sheet_47
+      rect:
+        serializedVersion: 2
+        x: 1105
+        y: 6
+        width: 221
+        height: 147
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 989b90b660a2e17418d3a1bda704b311
+      internalID: 101289892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 1c04981b9f8c4154abebc4cb091b52d6
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":6.0,"y":8.0},"gridSpriteSize":{"x":221.0,"y":147.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.125},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":9,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      Kyros Eight-Direction Thrust Sprite Sheet_0: -8228920067626089907
+      Kyros Eight-Direction Thrust Sprite Sheet_1: -1114107550
+      Kyros Eight-Direction Thrust Sprite Sheet_10: 1132032874
+      Kyros Eight-Direction Thrust Sprite Sheet_11: -2144790012
+      Kyros Eight-Direction Thrust Sprite Sheet_12: 518285839
+      Kyros Eight-Direction Thrust Sprite Sheet_13: 684308674
+      Kyros Eight-Direction Thrust Sprite Sheet_14: -547086405
+      Kyros Eight-Direction Thrust Sprite Sheet_15: 307103565
+      Kyros Eight-Direction Thrust Sprite Sheet_16: -1945782979
+      Kyros Eight-Direction Thrust Sprite Sheet_17: -1200806838
+      Kyros Eight-Direction Thrust Sprite Sheet_18: -716148579
+      Kyros Eight-Direction Thrust Sprite Sheet_19: 1819138779
+      Kyros Eight-Direction Thrust Sprite Sheet_2: 170096091
+      Kyros Eight-Direction Thrust Sprite Sheet_20: 1270941437
+      Kyros Eight-Direction Thrust Sprite Sheet_21: -1084046609
+      Kyros Eight-Direction Thrust Sprite Sheet_22: -496190580
+      Kyros Eight-Direction Thrust Sprite Sheet_23: -1450347999
+      Kyros Eight-Direction Thrust Sprite Sheet_24: 1660980739
+      Kyros Eight-Direction Thrust Sprite Sheet_25: 556073555
+      Kyros Eight-Direction Thrust Sprite Sheet_26: 1707819689
+      Kyros Eight-Direction Thrust Sprite Sheet_27: -1649230154
+      Kyros Eight-Direction Thrust Sprite Sheet_28: -1040106825
+      Kyros Eight-Direction Thrust Sprite Sheet_29: 1252716225
+      Kyros Eight-Direction Thrust Sprite Sheet_3: 609351636
+      Kyros Eight-Direction Thrust Sprite Sheet_30: -80266284
+      Kyros Eight-Direction Thrust Sprite Sheet_31: -1637337538
+      Kyros Eight-Direction Thrust Sprite Sheet_32: -1436284897
+      Kyros Eight-Direction Thrust Sprite Sheet_33: -1366412603
+      Kyros Eight-Direction Thrust Sprite Sheet_34: 411080199
+      Kyros Eight-Direction Thrust Sprite Sheet_35: -425600196
+      Kyros Eight-Direction Thrust Sprite Sheet_36: -943353806
+      Kyros Eight-Direction Thrust Sprite Sheet_37: 220038443
+      Kyros Eight-Direction Thrust Sprite Sheet_38: -1037660053
+      Kyros Eight-Direction Thrust Sprite Sheet_39: -2003608769
+      Kyros Eight-Direction Thrust Sprite Sheet_4: -1725961726
+      Kyros Eight-Direction Thrust Sprite Sheet_40: 308721969
+      Kyros Eight-Direction Thrust Sprite Sheet_41: 536166968
+      Kyros Eight-Direction Thrust Sprite Sheet_42: -782674244
+      Kyros Eight-Direction Thrust Sprite Sheet_43: 255970835
+      Kyros Eight-Direction Thrust Sprite Sheet_44: -1659243260
+      Kyros Eight-Direction Thrust Sprite Sheet_45: 1592532492
+      Kyros Eight-Direction Thrust Sprite Sheet_46: -50802079
+      Kyros Eight-Direction Thrust Sprite Sheet_47: 101289892
+      Kyros Eight-Direction Thrust Sprite Sheet_5: 1856644753
+      Kyros Eight-Direction Thrust Sprite Sheet_6: 1909187836
+      Kyros Eight-Direction Thrust Sprite Sheet_7: -1148028704
+      Kyros Eight-Direction Thrust Sprite Sheet_8: 1401857545
+      Kyros Eight-Direction Thrust Sprite Sheet_9: 1985366836
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
