@@ -13,6 +13,7 @@ namespace RogueLiteDemo
         private CharacterFlash flash;
 
         private Transform visual;
+        private CampusSprites art;
         private Transform head;
         private Transform core;
         private Transform armL;
@@ -24,17 +25,25 @@ namespace RogueLiteDemo
         private Transform spawnRing;
         private Material telegraphMat;
         private Material spawnRingMat;
+        private Material coreMat;
+        private Material crownMat;
         private Light coreLight;
+        private EnemyDefinition definition;
+        private bool elite;
+        private float baseScale = 1f;
 
         private float time;
         private float bobSeed;
         private bool hidden;
 
-        public static EnemyVisuals Build(Transform parent, MaterialLibrary materials)
+        public static EnemyVisuals Build(Transform parent, MaterialLibrary materials,
+            EnemyDefinition enemyDefinition = null, bool isElite = false)
         {
             GameObject go = new GameObject("Visuals");
             go.transform.SetParent(parent, false);
             EnemyVisuals visuals = go.AddComponent<EnemyVisuals>();
+            visuals.definition = enemyDefinition;
+            visuals.elite = isElite;
             visuals.Construct(materials);
             return visuals;
         }
@@ -42,6 +51,7 @@ namespace RogueLiteDemo
         public void Bind(EnemyController enemy)
         {
             owner = enemy;
+            art = CampusSprites.Attach(visual, enemy.transform, null, enemy.Definition, Color.white, 2.35f);
             if (flash != null)
                 flash.Capture();
         }
@@ -56,6 +66,15 @@ namespace RogueLiteDemo
 
             visual = Geo.Empty("Wraith", transform, Vector3.zero).transform;
             flash = visual.gameObject.AddComponent<CharacterFlash>();
+            baseScale = (definition != null ? definition.bodyScale : 1f) * (elite ? 1.12f : 1f);
+            visual.localScale = Vector3.one * baseScale;
+
+            if (elite)
+            {
+                crownMat = mat.GlowInstance(mat.GoldGlow, UIFactory.Hex("#FFD45C"), 3.4f, 1f);
+                Geo.MeshObject("EliteCrown", visual, Geo.RingMesh(0.62f, 0.78f, 40), crownMat,
+                    new Vector3(0f, 2.42f, 0f), Vector3.one, new Vector3(90f, 0f, 0f));
+            }
 
             // Cloak / lower body --------------------------------------------------
             cloak = Geo.MeshObject("Cloak", visual, Geo.ConeMesh(0.64f, 1.62f, 7), mat.EnemyCloth,
@@ -77,12 +96,20 @@ namespace RogueLiteDemo
             core = Geo.Primitive("Core", visual, PrimitiveType.Sphere, mat.EnemyCore,
                 new Vector3(0f, 1.42f, 0.26f), new Vector3(0.24f, 0.24f, 0.24f)).transform;
 
+            if (definition != null)
+            {
+                coreMat = mat.GlowInstance(mat.WhiteGlow, definition.Core, 3.6f, 1f);
+                Renderer coreRenderer = core.GetComponent<Renderer>();
+                if (coreRenderer != null)
+                    coreRenderer.sharedMaterial = coreMat;
+            }
+
             GameObject coreGlow = new GameObject("CoreLight");
             coreGlow.transform.SetParent(visual, false);
             coreGlow.transform.localPosition = new Vector3(0f, 1.42f, 0.45f);
             coreLight = coreGlow.AddComponent<Light>();
             coreLight.type = LightType.Point;
-            coreLight.color = UIFactory.Hex("#FF6A1A");
+            coreLight.color = definition != null ? definition.Core : UIFactory.Hex("#FF6A1A");
             coreLight.intensity = 4.2f;
             coreLight.range = 5f;
             coreLight.shadows = LightShadows.None;
@@ -145,7 +172,8 @@ namespace RogueLiteDemo
             telegraph.gameObject.SetActive(false);
 
             // Spawn ring ----------------------------------------------------------
-            spawnRingMat = mat.GlowInstance(mat.PurpleGlow, UIFactory.Hex("#A16BFF"), 2.8f, 1f);
+            spawnRingMat = mat.GlowInstance(mat.PurpleGlow,
+                definition != null ? definition.Accent : UIFactory.Hex("#A16BFF"), 2.8f, 1f);
             spawnRing = Geo.MeshObject("SpawnRing", transform,
                 Geo.RingMesh(0.82f, 1f, 48), spawnRingMat,
                 new Vector3(0f, 0.035f, 0f), new Vector3(0.3f, 1f, 0.3f)).transform;
@@ -159,6 +187,7 @@ namespace RogueLiteDemo
 
         public void Flash(float strength)
         {
+            art?.Flash();
             if (flash != null)
                 flash.Flash(strength, UIFactory.Hex("#FFD8A8"));
         }
@@ -196,7 +225,7 @@ namespace RogueLiteDemo
                         Mathf.Sin(time * 3.9f + bobSeed) * 0.018f;
 
             visual.localPosition = new Vector3(0f, bob - (1f - spawnEase) * 1.35f, 0f);
-            visual.localScale = Vector3.one * Mathf.Lerp(0.3f, 1f, spawnEase);
+            visual.localScale = Vector3.one * (baseScale * Mathf.Lerp(0.3f, 1f, spawnEase));
 
             if (spawnRing != null)
             {
@@ -300,6 +329,10 @@ namespace RogueLiteDemo
                 DemoAssets.Release(telegraphMat);
             if (spawnRingMat != null)
                 DemoAssets.Release(spawnRingMat);
+            if (coreMat != null)
+                DemoAssets.Release(coreMat);
+            if (crownMat != null)
+                DemoAssets.Release(crownMat);
         }
     }
 }

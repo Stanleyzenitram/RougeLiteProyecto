@@ -18,6 +18,8 @@ namespace RogueLiteDemo
         public Material StoneDark { get; private set; }
         public Material StoneLight { get; private set; }
         public Material StoneEdge { get; private set; }
+        public Material CampusIvory { get; private set; }
+        public Material CampusGreen { get; private set; }
         public Material Gold { get; private set; }
         public Material Bronze { get; private set; }
         public Material PlayerArmor { get; private set; }
@@ -62,6 +64,8 @@ namespace RogueLiteDemo
             StoneDark = Lit(Hex("#22252D"), 0.02f, 0.22f);
             StoneLight = Lit(Hex("#515869"), 0.04f, 0.4f);
             StoneEdge = Lit(Hex("#666F84"), 0.08f, 0.5f);
+            CampusIvory = Lit(Hex("#E3D9C9"), 0.02f, 0.25f);
+            CampusGreen = Lit(Hex("#26734D"), 0.07f, 0.34f);
             Gold = Lit(Hex("#C9A227"), 0.85f, 0.6f, Hex("#5A4108"), 0.5f);
             Bronze = Lit(Hex("#8C6B45"), 0.6f, 0.45f);
 

@@ -1,31 +1,141 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace RogueLiteDemo
 {
+    public enum RunPhase
+    {
+        Menu,
+        SafeRoom,
+        Playing,
+        Boss,
+        Clear,
+        Upgrade,
+        Paused,
+        Dead,
+        Victory
+    }
+
     /// <summary>
-    /// Owns the whole run: builds the demo, spawns waves, restarts and keeps the
-    /// shared systems (materials, camera, audio, HUD, effects) together.
+    /// Owns the whole roguelite loop: main menu, safe room, shuffled zones,
+    /// modular combat rooms with sealed exits, temporary upgrade rewards, the
+    /// professor boss of each zone and the final graduation screen.
     /// </summary>
     public class GameManager : MonoBehaviour
     {
         public static GameManager Instance { get; private set; }
 
-        public const float ArenaRadius = 15f;
+        public const float ArenaRadius = 32f;
+        public const int RoomsPerZone = 3;
 
         public MaterialLibrary Mat { get; private set; }
+        public ArenaTheme Theme { get; private set; }
+        public Transform ArenaRoot { get; private set; }
         public Transform FxRoot { get; private set; }
         public CameraRig CameraRig { get; private set; }
         public DemoAudio Audio { get; private set; }
         public HUD Hud { get; private set; }
+        public MenuUI Menu { get; private set; }
         public PlayerController Player { get; private set; }
         public EnemyController Enemy { get; private set; }
+        public BossController Boss { get; private set; }
 
         public int Wave { get; private set; }
         public int Kills { get; private set; }
-        public bool IsGameOver { get; private set; }
+        public int RunNumber { get; private set; }
+        public int RunSeed { get; private set; }
+        public int ZoneIndex { get; private set; }
+        public int ZoneQuota { get; private set; }
+        public int ZoneKills { get; private set; }
+        public int RoomIndex { get; private set; }
+        public int RoomKills { get; private set; }
+        public int RoomQuota { get; private set; }
+        public int RoomsCleared { get; private set; }
+        public int BossesDefeated { get; private set; }
+        public int CoinsEarned { get; private set; }
+        public float RunTime => DifficultyManager.RunTime;
+        public RunPhase Phase { get; private set; }
 
+        public List<ZoneDefinition> ZoneOrder { get; private set; } = new List<ZoneDefinition>();
+        public int ZoneCount => ZoneOrder.Count;
+        public ZoneDefinition CurrentZone => ZoneOrder.Count == 0
+            ? null
+            : ZoneOrder[Mathf.Clamp(ZoneIndex, 0, ZoneOrder.Count - 1)];
+
+        public bool IsGameOver => Phase == RunPhase.Dead || Phase == RunPhase.Victory;
+        public bool IsShopOpen => IsGameOver;
+        public bool IsMenuPhase => Phase == RunPhase.Menu || Phase == RunPhase.SafeRoom ||
+                                   Phase == RunPhase.Upgrade || Phase == RunPhase.Paused;
+        public bool IsCombatPhase => Phase == RunPhase.Playing || Phase == RunPhase.Boss;
+
+        public Vector3 RoomCenter => roomCenter;
+        public float RoomRadius => roomRadius;
+
+        public Health ActiveEnemyHealth
+        {
+            get
+            {
+                if (Boss != null && Boss.Health != null && !Boss.Health.IsDead)
+                    return Boss.Health;
+
+                EnemyController nearest = NearestEnemy();
+                return nearest != null && nearest.Health != null && !nearest.Health.IsDead
+                    ? nearest.Health
+                    : null;
+            }
+        }
+
+        public Transform ActiveTarget
+        {
+            get
+            {
+                if (Boss != null && Boss.Health != null && !Boss.Health.IsDead)
+                    return Boss.transform;
+
+                EnemyController nearest = NearestEnemy();
+                return nearest != null ? nearest.transform : null;
+            }
+        }
+
+        public bool ActiveEnemyIsBoss => Boss != null && Boss.Health != null && !Boss.Health.IsDead;
+
+        public string ActiveEnemyName
+        {
+            get
+            {
+                if (ActiveEnemyIsBoss)
+                    return Boss.DisplayName;
+
+                EnemyController nearest = NearestEnemy();
+                if (nearest == null || nearest.Definition == null)
+                    return "ESPECTRO ERRANTE";
+
+                return nearest.IsElite
+                    ? nearest.Definition.displayName + "  ·  ÉLITE"
+                    : nearest.Definition.displayName;
+            }
+        }
+
+        private readonly List<EnemyController> enemies = new List<EnemyController>();
+        private readonly List<TemporaryUpgrade> upgradeOffers = new List<TemporaryUpgrade>();
+
+        private Vector3 roomCenter;
+        private float roomRadius = 12.5f;
         private float spawnTimer;
         private float hitStopTimer;
+        private bool roomCombatActive;
+        private bool runRecorded;
+        private Action afterUpgrade;
+        private RunPhase pausedPhase;
+        private bool settingsFromPause;
+        private bool settingsFromSafeRoom;
+
+        private GameObject roomMarkerRoot;
+        private Material roomMarkerMaterial;
+        private Material roomGateMaterial;
+        private readonly List<GameObject> roomGates = new List<GameObject>();
 
         public static GameManager Create(Transform parent)
         {
@@ -53,16 +163,24 @@ namespace RogueLiteDemo
         private void Initialize()
         {
             Mat = new MaterialLibrary();
-            ArenaBuilder.Build(transform, Mat);
+            Theme = ArenaBuilder.Build(transform, Mat);
+            ArenaRoot = Theme.transform;
 
             GameObject fx = new GameObject("FX");
             fx.transform.SetParent(transform, false);
             FxRoot = fx.transform;
 
             Audio = DemoAudio.Create(transform);
+            Audio.SetMuted(SaveManager.Data.masterMuted);
+
             CameraRig = RogueLiteDemo.CameraRig.Create(transform);
+            CameraRig.ScreenShakeEnabled = SaveManager.Data.screenShake;
+
             Hud = HUD.Create(transform);
             Hud.Initialize(this);
+
+            Menu = MenuUI.Create(transform);
+            Menu.Initialize(this);
 
             GameObject playerGo = new GameObject("Player");
             playerGo.transform.SetParent(transform, false);
@@ -71,126 +189,370 @@ namespace RogueLiteDemo
             Player.Initialize(this, CameraRig);
             CameraRig.Setup(Player);
 
-            Wave = 0;
-            Kills = 0;
-            IsGameOver = false;
-            spawnTimer = 1.5f;
-            Hud.ShowToast("SOBREVIVE AL DESCENSO", 2.2f, UIFactory.Hex("#E7C255"));
+            EnterMainMenu();
         }
 
         private void Update()
         {
             InputSnapshot input = GameInput.Read();
 
-            if (input.MutePressed && Audio != null)
-            {
-                bool muted = Audio.ToggleMute();
-                if (Hud != null)
-                    Hud.ShowToast(muted ? "SONIDO SILENCIADO" : "SONIDO ACTIVADO", 1.2f,
-                        muted ? UIFactory.Hex("#9AA0AE") : UIFactory.Hex("#E7C255"));
-            }
-
-            if (input.RestartPressed)
-            {
-                RestartRun();
-                return;
-            }
+            if (input.MutePressed)
+                ToggleMute();
 
             UpdateHitStop();
 
-            if (IsGameOver)
+            if (Menu.IsSettingsOpen)
+            {
+                HandleSettingsInput(input);
+                return;
+            }
+
+            if (Menu.IsCreditsOpen)
+            {
+                if (input.BackPressed || input.ConfirmPressed || input.Upgrade1Pressed)
+                    Menu.ShowMainMenu(MetaProgress.HasProgress);
+                return;
+            }
+
+            if (Menu.IsProfessorsOpen)
+            {
+                if (input.BackPressed || input.ConfirmPressed || input.Upgrade1Pressed ||
+                    input.InfoPressed)
+                {
+                    Menu.ShowSafeRoom();
+                    Phase = RunPhase.SafeRoom;
+                }
+                return;
+            }
+
+            switch (Phase)
+            {
+                case RunPhase.Menu:
+                    HandleMainMenuInput(input);
+                    return;
+                case RunPhase.SafeRoom:
+                    HandleSafeRoomInput(input);
+                    return;
+                case RunPhase.Paused:
+                    HandlePauseInput(input);
+                    return;
+                case RunPhase.Upgrade:
+                    HandleUpgradeInput(input);
+                    return;
+                case RunPhase.Dead:
+                case RunPhase.Victory:
+                    HandleRunEndInput(input);
+                    return;
+            }
+
+            DifficultyManager.Tick(Time.deltaTime);
+
+            if (input.PausePressed && IsCombatPhase)
+            {
+                TogglePause();
+                return;
+            }
+
+            if (Phase != RunPhase.Playing)
                 return;
 
-            if (Enemy == null)
+            if (enemies.Count == 0 && Boss == null && roomCombatActive)
             {
                 spawnTimer -= Time.deltaTime;
                 if (spawnTimer <= 0f)
-                    SpawnEnemy();
+                {
+                    if (RoomKills >= RoomQuota)
+                        CompleteRoom();
+                    else
+                        SpawnEnemy();
+                }
             }
         }
 
-        private void SpawnEnemy()
+        // ------------------------------------------------------------- menu flow
+
+        private void HandleMainMenuInput(InputSnapshot input)
         {
-            Wave = Mathf.Max(1, Kills + 1);
-
-            GameObject go = new GameObject("Enemy_" + Wave);
-            go.transform.SetParent(transform, false);
-            go.transform.position = PickSpawnPoint();
-
-            Enemy = go.AddComponent<EnemyController>();
-            Enemy.Initialize(this, Wave);
-
-            if (Hud != null)
-                Hud.ShowToast($"OLEADA {Wave:00}  ·  ESPECTRO ERRANTE", 1.8f, UIFactory.Hex("#FFB066"));
-        }
-
-        private Vector3 PickSpawnPoint()
-        {
-            Vector3 origin = Player != null ? Player.transform.position : Vector3.zero;
-
-            for (int attempt = 0; attempt < 16; attempt++)
+            if (input.Upgrade1Pressed || input.ConfirmPressed)
             {
-                float angle = Random.Range(0f, Mathf.PI * 2f);
-                float radius = Random.Range(8f, 12.8f);
-                Vector3 point = new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius);
-                if (Vector3.Distance(point, origin) > 4.5f)
-                    return point;
+                EnterSafeRoom();
+                return;
             }
 
-            return new Vector3(0f, 0f, -10f);
-        }
-
-        public void OnEnemyKilled(EnemyController enemy)
-        {
-            if (enemy == null || enemy != Enemy)
+            if (input.Upgrade2Pressed)
+            {
+                if (MetaProgress.HasProgress)
+                    EnterSafeRoom();
+                else
+                    Hud.ShowToast("TODAVÍA NO HAY PROGRESO GUARDADO", 1.4f, UIFactory.Hex("#E0485C"));
                 return;
+            }
 
-            Enemy = null;
-            Kills++;
-
-            if (Player != null && !Player.IsDead && Kills % 3 == 0)
-                Player.Heal(10f);
-
-            spawnTimer = 1.4f;
-        }
-
-        public void OnPlayerDeath()
-        {
-            if (IsGameOver)
+            if (input.Upgrade3Pressed)
+            {
+                OpenSettings();
                 return;
+            }
 
-            IsGameOver = true;
-            if (CameraRig != null)
-                CameraRig.SetDeathCamera(true);
-            if (Hud != null)
-                Hud.ShowDeath(Wave, Kills);
+            if (input.Upgrade4Pressed)
+            {
+                Menu.ShowCredits();
+                return;
+            }
+
+            if (input.Upgrade5Pressed)
+                QuitGame();
         }
 
-        public void RestartRun()
+        private void HandleSafeRoomInput(InputSnapshot input)
         {
+            if (input.ConfirmPressed)
+            {
+                StartRunFromSafeRoom();
+                return;
+            }
+
+            if (input.BackPressed || input.PausePressed)
+            {
+                EnterMainMenu();
+                return;
+            }
+
+            if (input.InfoPressed)
+            {
+                Menu.ShowProfessors();
+                return;
+            }
+
+            if (input.SettingsShortcutPressed)
+            {
+                OpenSettings();
+                return;
+            }
+
+            UpgradeType? requested = RequestedUpgrade(input);
+            if (requested.HasValue)
+            {
+                TryBuy(requested.Value);
+            }
+        }
+
+        private void HandlePauseInput(InputSnapshot input)
+        {
+            if (input.Upgrade1Pressed || input.PausePressed || input.BackPressed)
+            {
+                ResumeRun();
+                return;
+            }
+
+            if (input.Upgrade2Pressed)
+            {
+                OpenSettings();
+                return;
+            }
+
+            if (input.Upgrade3Pressed)
+            {
+                EnterSafeRoom();
+                return;
+            }
+
+            if (input.Upgrade4Pressed)
+                EnterMainMenu();
+        }
+
+        internal void OpenSettings()
+        {
+            settingsFromSafeRoom = Phase == RunPhase.SafeRoom;
+            settingsFromPause = Phase == RunPhase.Paused;
+            Menu.ShowSettings();
+        }
+
+        private void HandleSettingsInput(InputSnapshot input)
+        {
+            if (input.Upgrade1Pressed)
+            {
+                ToggleMute();
+                return;
+            }
+
+            if (input.Upgrade2Pressed)
+            {
+                ToggleScreenShake();
+                return;
+            }
+
+            if (input.BackPressed || input.ConfirmPressed || input.PausePressed ||
+                input.Upgrade3Pressed)
+                CloseSettings();
+        }
+
+        internal void CloseSettings()
+        {
+            if (settingsFromSafeRoom)
+                Menu.ShowSafeRoom();
+            else if (settingsFromPause)
+                Menu.ShowPause();
+            else
+                Menu.ShowMainMenu(MetaProgress.HasProgress);
+            settingsFromSafeRoom = false;
+            settingsFromPause = false;
+        }
+
+        private void HandleUpgradeInput(InputSnapshot input)
+        {
+            if (input.Upgrade1Pressed || input.ConfirmPressed)
+                ChooseUpgrade(0);
+            else if (input.Upgrade2Pressed)
+                ChooseUpgrade(1);
+            else if (input.Upgrade3Pressed)
+                ChooseUpgrade(2);
+        }
+
+        private void HandleRunEndInput(InputSnapshot input)
+        {
+            UpgradeType? requested = RequestedUpgrade(input);
+            if (requested.HasValue)
+            {
+                TryBuy(requested.Value);
+                Hud.RefreshShop();
+                return;
+            }
+
+            if (input.ConfirmPressed || input.RestartPressed || input.BackPressed)
+                EnterSafeRoom();
+        }
+
+        private static UpgradeType? RequestedUpgrade(InputSnapshot input)
+        {
+            if (input.Upgrade1Pressed) return UpgradeType.Health;
+            if (input.Upgrade2Pressed) return UpgradeType.Damage;
+            if (input.Upgrade3Pressed) return UpgradeType.Defense;
+            if (input.Upgrade4Pressed) return UpgradeType.Speed;
+            if (input.Upgrade5Pressed) return UpgradeType.Dash;
+            if (input.Upgrade6Pressed) return UpgradeType.Crit;
+            if (input.Upgrade7Pressed) return UpgradeType.Special;
+            return null;
+        }
+
+        public void EnterMainMenu()
+        {
+            StopAllCoroutines();
             Time.timeScale = 1f;
             Time.fixedDeltaTime = 0.02f;
             hitStopTimer = 0f;
-            IsGameOver = false;
 
-            if (Enemy != null)
-            {
-                Destroy(Enemy.gameObject);
-                Enemy = null;
-            }
+            ClearEnemies();
+            ClearEffects();
+            ClearRoomMarkers();
 
-            if (FxRoot != null)
-            {
-                for (int i = FxRoot.childCount - 1; i >= 0; i--)
-                    Destroy(FxRoot.GetChild(i).gameObject);
-            }
-
-            Kills = 0;
-            Wave = 0;
-            spawnTimer = 1.3f;
+            RunModifiers.Reset();
+            runRecorded = false;
 
             if (Player != null)
                 Player.ResetForRun(Vector3.zero);
+
+            Phase = RunPhase.Menu;
+            pausedPhase = RunPhase.Playing;
+            settingsFromPause = false;
+            settingsFromSafeRoom = false;
+
+            if (CameraRig != null)
+            {
+                CameraRig.SetDeathCamera(false);
+                CameraRig.Setup(Player);
+            }
+
+            if (Hud != null)
+                Hud.ResetRun(false);
+
+            Menu.ShowMainMenu(MetaProgress.HasProgress);
+        }
+
+        public void EnterSafeRoom()
+        {
+            StopAllCoroutines();
+            Time.timeScale = 1f;
+            Time.fixedDeltaTime = 0.02f;
+            hitStopTimer = 0f;
+
+            ClearEnemies();
+            ClearEffects();
+            ClearRoomMarkers();
+
+            RunModifiers.Reset();
+
+            if (Player != null)
+                Player.ResetForRun(Vector3.zero);
+
+            Phase = RunPhase.SafeRoom;
+            pausedPhase = RunPhase.Playing;
+            settingsFromPause = false;
+            settingsFromSafeRoom = false;
+
+            if (CameraRig != null)
+            {
+                CameraRig.SetDeathCamera(false);
+                CameraRig.Setup(Player);
+            }
+
+            if (Hud != null)
+                Hud.ResetRun(false);
+
+            Menu.ShowSafeRoom();
+        }
+
+        public void StartRunFromSafeRoom()
+        {
+            int seed = unchecked((int)System.DateTime.UtcNow.Ticks & 0x7FFFFFFF);
+            if (seed == 0)
+                seed = 1;
+
+            StartRunFromSafeRoom(seed);
+        }
+
+        /// <summary>
+        /// Starts a run with an explicit seed. The same seed reproduces the zone
+        /// order, the procedural props and the enemy spawn rolls, which makes
+        /// testing and bug reports repeatable.
+        /// </summary>
+        public void StartRunFromSafeRoom(int seed)
+        {
+            StopAllCoroutines();
+            Time.timeScale = 1f;
+            Time.fixedDeltaTime = 0.02f;
+            hitStopTimer = 0f;
+
+            ClearEnemies();
+            ClearEffects();
+            ClearRoomMarkers();
+
+            RunModifiers.Reset();
+            MetaProgress.RecordRunStart();
+
+            if (Player != null)
+                Player.ResetForRun(Vector3.zero);
+
+            RunNumber++;
+            RunSeed = seed;
+            UnityEngine.Random.InitState(seed);
+            ZoneOrder = ZoneDefinition.CreateRunOrder(seed);
+            Kills = 0;
+            Wave = 0;
+            BossesDefeated = 0;
+            CoinsEarned = 0;
+            RoomsCleared = 0;
+            runRecorded = false;
+
+            Debug.Log($"[RogueLiteDemo] Run {RunNumber} · semilla {RunSeed} · " +
+                      string.Join(" > ", ZoneOrder.ConvertAll(zone => zone.ShortName)));
+
+            DifficultyManager.ResetRun();
+
+            Phase = RunPhase.Playing;
+
+            if (Menu != null)
+                Menu.HideAll();
 
             if (CameraRig != null)
             {
@@ -200,17 +562,804 @@ namespace RogueLiteDemo
 
             if (Hud != null)
             {
-                Hud.ResetRun(false);
-                Hud.ShowToast("DESCIENDE DE NUEVO", 1.7f, UIFactory.Hex("#E7C255"));
+                Hud.ResetRun(true);
+                Hud.ShowToast("SOBREVIVIENDO A LA CARRERA", 2.2f, UIFactory.Hex("#E7C255"));
+            }
+
+            BuildZone(0, true);
+
+            if (Audio != null)
+                Audio.Play(Sfx.Wave, 0.6f);
+        }
+
+        public void RestartRun()
+        {
+            StartRunFromSafeRoom();
+        }
+
+        public void TogglePause()
+        {
+            if (!IsCombatPhase)
+                return;
+
+            pausedPhase = Phase;
+            Phase = RunPhase.Paused;
+            Time.timeScale = 0f;
+            Menu.ShowPause();
+        }
+
+        internal void ResumeRun()
+        {
+            if (Phase != RunPhase.Paused)
+                return;
+
+            Phase = pausedPhase;
+            Time.timeScale = 1f;
+            Time.fixedDeltaTime = 0.02f;
+            Menu.HideAll();
+        }
+
+        internal void ToggleMute()
+        {
+            bool muted = Audio.ToggleMute();
+            Menu.RefreshSettings();
+            MetaProgress.RecordSettings(muted, SaveManager.Data.masterVolume, SaveManager.Data.screenShake);
+            Hud.ShowToast(muted ? "SONIDO SILENCIADO" : "SONIDO ACTIVADO", 1.2f,
+                muted ? UIFactory.Hex("#9AA0AE") : UIFactory.Hex("#E7C255"));
+        }
+
+        internal void ToggleScreenShake()
+        {
+            SaveData data = SaveManager.Data;
+            data.screenShake = !data.screenShake;
+            SaveManager.Save();
+            CameraRig.ScreenShakeEnabled = data.screenShake;
+            Menu.RefreshSettings();
+            MetaProgress.RecordSettings(data.masterMuted, data.masterVolume, data.screenShake);
+        }
+
+        internal void QuitGame()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        // ------------------------------------------------------------- run / zones
+
+        private void BuildZone(int index, bool newRun)
+        {
+            ZoneIndex = Mathf.Clamp(index, 0, Mathf.Max(0, ZoneOrder.Count - 1));
+            ZoneQuota = RoomsPerZone * RoomQuotaForZone(ZoneIndex);
+            ZoneKills = 0;
+            Phase = RunPhase.Playing;
+
+            ClearEffects();
+            ClearEnemies();
+            ClearRoomMarkers();
+
+            ZoneDefinition zone = CurrentZone;
+            if (Theme != null && zone != null)
+            {
+                Theme.Apply(zone);
+                if (Theme.Props != null)
+                    Theme.Props.Rebuild(Mat, zone, unchecked(RunSeed * 31 + ZoneIndex * 7));
+            }
+
+            if (!newRun && Player != null)
+                Player.HealPercent(0.32f);
+
+            if (CameraRig != null)
+                CameraRig.SetDeathCamera(false);
+
+            if (Hud != null && zone != null)
+                Hud.ShowZoneBanner(zone, ZoneIndex, ZoneCount);
+
+            BeginRoom(0);
+        }
+
+        private int RoomQuotaForZone(int zoneIndex)
+        {
+            return 2 + Mathf.Clamp(zoneIndex, 0, 4) / 2;
+        }
+
+        private void BeginRoom(int index)
+        {
+            ClearEnemies();
+            ClearRoomMarkers();
+
+            RoomIndex = Mathf.Clamp(index, 0, RoomsPerZone - 1);
+            RoomKills = 0;
+            RoomQuota = RoomQuotaForZone(ZoneIndex);
+            ZoneKills = RoomIndex * RoomQuota;
+
+            roomCenter = RoomCenterFor(RoomIndex);
+            roomRadius = 12.5f;
+            roomCombatActive = true;
+            spawnTimer = 1.25f;
+            Phase = RunPhase.Playing;
+
+            DifficultyManager.SetContext(ZoneIndex, RoomIndex, RoomsPerZone);
+            BuildRoomMarkers(false);
+            SetRoomOpen(false);
+
+            if (Player != null)
+                Player.Teleport(roomCenter + new Vector3(0f, 0f, -2.5f));
+
+            if (CameraRig != null)
+                CameraRig.Setup(Player);
+
+            ZoneDefinition zone = CurrentZone;
+            if (Hud != null)
+            {
+                Hud.ShowToast($"SALA {RoomIndex + 1}/{RoomsPerZone}  ·  {zone?.ShortName}", 1.6f,
+                    zone != null ? zone.Accent : UIFactory.Hex("#E7C255"));
+            }
+
+            if (zone != null)
+                GameFx.Ring(roomCenter, 0.4f, roomRadius, zone.Accent, 0.7f, 0.2f);
+
+            if (Audio != null)
+                Audio.Play(Sfx.Wave, 0.4f);
+        }
+
+        private static Vector3 RoomCenterFor(int roomIndex)
+        {
+            switch (roomIndex)
+            {
+                case 1:
+                    return new Vector3(-16f, 0f, 11f);
+                case 2:
+                    return new Vector3(16f, 0f, -11f);
+                default:
+                    return Vector3.zero;
+            }
+        }
+
+        private void CompleteRoom()
+        {
+            if (Phase != RunPhase.Playing || !roomCombatActive)
+                return;
+
+            roomCombatActive = false;
+            RoomsCleared++;
+            Phase = RunPhase.Clear;
+            SetRoomOpen(true);
+
+            if (Hud != null)
+            {
+                Hud.ShowToast($"SALA {RoomIndex + 1}/{RoomsPerZone} DESPEJADA", 1.5f,
+                    UIFactory.Hex("#7DFFB2"));
             }
 
             if (Audio != null)
-                Audio.Play(Sfx.Wave, 0.55f);
+                Audio.Play(Sfx.Heal, 0.5f);
+
+            if (RoomIndex < RoomsPerZone - 1)
+                StartCoroutine(RoomTransitionRoutine());
+            else
+                StartCoroutine(BossIntroRoutine());
+        }
+
+        private IEnumerator RoomTransitionRoutine()
+        {
+            yield return new WaitForSeconds(1.0f);
+
+            if (Phase == RunPhase.Dead || Phase == RunPhase.Victory)
+                yield break;
+
+            ShowUpgradeChoice(() =>
+            {
+                if (Phase == RunPhase.Dead || Phase == RunPhase.Victory)
+                    return;
+
+                if (Player != null)
+                    Player.HealPercent(0.12f);
+
+                BeginRoom(RoomIndex + 1);
+            });
+        }
+
+        private IEnumerator BossIntroRoutine()
+        {
+            yield return new WaitForSeconds(1.2f);
+
+            if (Phase == RunPhase.Dead || Phase == RunPhase.Victory)
+                yield break;
+
+            SpawnBoss();
+        }
+
+        private IEnumerator ZoneClearRoutine()
+        {
+            Phase = RunPhase.Clear;
+
+            if (Hud != null)
+            {
+                Hud.ShowToast($"ZONA COMPLETADA  ·  {CurrentZone?.ShortName}", 2.2f,
+                    UIFactory.Hex("#E7C255"));
+            }
+
+            yield return new WaitForSeconds(1.8f);
+
+            if (Phase == RunPhase.Dead)
+                yield break;
+
+            BuildZone(ZoneIndex + 1, false);
+
+            if (Audio != null)
+                Audio.Play(Sfx.Heal, 0.7f);
+        }
+
+        private IEnumerator VictoryRoutine()
+        {
+            Phase = RunPhase.Clear;
+
+            if (Hud != null)
+                Hud.ShowToast("CARRERA COMPLETADA", 2.6f, UIFactory.Hex("#FFD45C"));
+
+            if (CameraRig != null)
+            {
+                CameraRig.AddTrauma(0.6f);
+                CameraRig.PunchFov(4f);
+            }
+
+            if (Audio != null)
+                Audio.Play(Sfx.Power, 1f);
+
+            GameFx.Ring(Vector3.zero, 0.5f, 16f, UIFactory.Hex("#FFD45C"), 1.4f, 0.3f);
+            GameFx.CameraFlash(0.5f, UIFactory.Hex("#FFD877"));
+
+            yield return new WaitForSeconds(2.1f);
+
+            if (Phase == RunPhase.Dead)
+                yield break;
+
+            Phase = RunPhase.Victory;
+            RecordRunEnd(true);
+
+            if (CameraRig != null)
+                CameraRig.SetDeathCamera(true);
+
+            if (Hud != null)
+                Hud.ShowRunEnd(true);
+        }
+
+        public void OnPlayerDeath()
+        {
+            if (IsGameOver)
+                return;
+
+            Phase = RunPhase.Dead;
+            SetRoomOpen(true);
+            RecordRunEnd(false);
+
+            if (CameraRig != null)
+                CameraRig.SetDeathCamera(true);
+
+            if (Hud != null)
+                Hud.ShowRunEnd(false);
+        }
+
+        private void RecordRunEnd(bool victory)
+        {
+            if (runRecorded)
+                return;
+
+            runRecorded = true;
+            MetaProgress.RecordRunEnd(victory, RunTime, ZoneIndex + 1, Kills,
+                BossesDefeated, CoinsEarned);
+        }
+
+        // ------------------------------------------------------------- spawning
+
+        private void SpawnEnemy()
+        {
+            if (Phase != RunPhase.Playing || !roomCombatActive)
+                return;
+
+            Wave = Kills + 1;
+
+            GameObject go = new GameObject("Enemy_" + Wave);
+            go.transform.SetParent(transform, false);
+            go.transform.position = PickSpawnPoint();
+
+            EnemyController enemy = go.AddComponent<EnemyController>();
+            EnemyDefinition definition = EnemyDefinition.Pick(ZoneIndex);
+            bool elite = UnityEngine.Random.value < DifficultyManager.EliteChance;
+            enemy.Initialize(this, definition, Wave, ZoneIndex, ZoneKills, elite);
+
+            enemies.Add(enemy);
+            RefreshPrimaryEnemy();
+            spawnTimer = 0.9f;
+        }
+
+        private void SpawnBoss()
+        {
+            if (Boss != null || CurrentZone == null || Phase == RunPhase.Dead ||
+                Phase == RunPhase.Victory)
+                return;
+
+            ClearEnemies();
+
+            Phase = RunPhase.Boss;
+            roomCenter = Vector3.zero;
+            roomRadius = 16f;
+            roomCombatActive = false;
+            BuildRoomMarkers(true);
+            SetRoomOpen(false);
+
+            if (Player != null)
+                Player.Teleport(new Vector3(0f, 0f, -7f));
+
+            GameObject go = new GameObject("Boss_" + CurrentZone.ShortName);
+            go.transform.SetParent(transform, false);
+            go.transform.position = new Vector3(0f, 0f, 7.5f);
+
+            Boss = go.AddComponent<BossController>();
+            Boss.Initialize(this, CurrentZone, ZoneIndex, RunNumber);
+
+            if (Hud != null)
+                Hud.ShowBossBanner(CurrentZone);
+
+            if (CameraRig != null)
+            {
+                CameraRig.AddTrauma(0.35f);
+                CameraRig.PunchFov(3f);
+            }
+
+            if (Audio != null)
+                Audio.Play(Sfx.Wave, 1f);
+        }
+
+        public void SpawnBossMinions(int count)
+        {
+            if (Boss == null || count <= 0)
+                return;
+
+            for (int i = 0; i < count; i++)
+            {
+                GameObject go = new GameObject("Minion_" + (Wave + 1));
+                go.transform.SetParent(transform, false);
+
+                float angle = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+                float distance = UnityEngine.Random.Range(3.2f, 5.6f);
+                Vector3 point = Boss.transform.position +
+                                new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance;
+                go.transform.position = ClampCombat(point, 1.2f);
+
+                EnemyController enemy = go.AddComponent<EnemyController>();
+                EnemyDefinition definition = EnemyDefinition.Pick(ZoneIndex);
+                enemy.Initialize(this, definition, Wave + 1, ZoneIndex, ZoneKills, false);
+                enemies.Add(enemy);
+            }
+
+            RefreshPrimaryEnemy();
+        }
+
+        private Vector3 PickSpawnPoint()
+        {
+            Vector3 origin = Player != null ? Player.transform.position : roomCenter;
+
+            for (int attempt = 0; attempt < 28; attempt++)
+            {
+                float angle = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+                float distance = UnityEngine.Random.Range(roomRadius * 0.35f, roomRadius * 0.82f);
+                Vector3 point = roomCenter + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance;
+                if (Vector3.Distance(point, origin) > 5.5f)
+                    return point;
+            }
+
+            return ClampCombat(roomCenter + Vector3.forward * (roomRadius * 0.6f), 1.5f);
+        }
+
+        // ------------------------------------------------------------- rewards
+
+        public void OnEnemyKilled(EnemyController enemy)
+        {
+            if (enemy == null)
+                return;
+
+            bool tracked = enemies.Remove(enemy);
+            if (!tracked)
+                return;
+
+            Vector3 position = enemy.transform.position;
+            RefreshPrimaryEnemy();
+
+            Kills++;
+            ZoneKills++;
+            RoomKills++;
+
+            int coins = Mathf.Max(1, Mathf.RoundToInt(enemy.CoinReward * PlayerStats.CoinMultiplier));
+            CoinPickup.Spawn(this, position + Vector3.up * 0.9f, coins, Mat.Gold);
+
+            if (Player != null && !Player.IsDead)
+                Player.Heal(1.5f + ZoneIndex * 0.5f);
+
+            if (Phase == RunPhase.Playing && roomCombatActive && Boss == null &&
+                RoomKills >= RoomQuota && enemies.Count == 0)
+            {
+                CompleteRoom();
+            }
+            else
+            {
+                spawnTimer = Mathf.Min(spawnTimer, 0.65f);
+            }
+        }
+
+        public void OnBossKilled(BossController boss)
+        {
+            if (boss == null || boss != Boss)
+                return;
+
+            Vector3 position = boss.transform.position;
+            Boss = null;
+            Kills++;
+            BossesDefeated++;
+
+            ClearEnemies();
+            AwardCoins(20 + ZoneIndex * 8, position + Vector3.up * 2.8f);
+            MetaProgress.RecordBossDefeated();
+            SetRoomOpen(true);
+
+            if (ZoneIndex >= ZoneOrder.Count - 1)
+            {
+                StartCoroutine(VictoryRoutine());
+                return;
+            }
+
+            ShowUpgradeChoice(() => StartCoroutine(ZoneClearRoutine()));
+        }
+
+        private void AwardCoins(int amount, Vector3 worldPosition)
+        {
+            CollectCoin(amount, worldPosition);
+        }
+
+        /// <summary>
+        /// Adds coins exactly once. Enemy coins travel to the player through
+        /// CoinPickup and call this on arrival; boss rewards call it directly.
+        /// </summary>
+        public void CollectCoin(int amount, Vector3 worldPosition)
+        {
+            if (amount <= 0)
+                return;
+
+            MetaProgress.AddCoins(amount);
+            CoinsEarned += amount;
+
+            if (Hud != null)
+                Hud.ShowCoinGain(worldPosition, amount);
+
+            if (Audio != null)
+                Audio.Play(Sfx.Coin, 0.45f, 0.12f);
+        }
+
+        // ------------------------------------------------------------- upgrades
+
+        private void ShowUpgradeChoice(Action after)
+        {
+            upgradeOffers.Clear();
+            upgradeOffers.AddRange(RunModifiers.RollOffers(3));
+            afterUpgrade = after;
+
+            if (upgradeOffers.Count == 0)
+            {
+                Phase = RunPhase.Playing;
+                afterUpgrade = null;
+                after?.Invoke();
+                return;
+            }
+
+            Phase = RunPhase.Upgrade;
+            Menu.ShowUpgradeChoice(upgradeOffers);
+
+            if (Audio != null)
+                Audio.Play(Sfx.Heal, 0.6f);
+        }
+
+        public void ChooseUpgrade(int index)
+        {
+            if (Phase != RunPhase.Upgrade || index < 0 || index >= upgradeOffers.Count)
+                return;
+
+            TemporaryUpgrade upgrade = upgradeOffers[index];
+            bool wasMaxHealth = upgrade.Type == TempUpgradeType.MaxHealth;
+
+            RunModifiers.Apply(upgrade);
+            upgradeOffers.Clear();
+
+            // A new max-health roll also heals the player a little.
+            if (wasMaxHealth && Player != null && !Player.IsDead)
+                Player.HealPercent(0.2f);
+
+            if (Hud != null)
+                Hud.ShowToast($"{upgrade.Name} ADQUIRIDA", 1.8f, upgrade.Color);
+
+            if (Audio != null)
+                Audio.Play(Sfx.Heal, 0.8f);
+
+            Menu.HideAll();
+            Phase = RunPhase.Playing;
+
+            Action followUp = afterUpgrade;
+            afterUpgrade = null;
+            followUp?.Invoke();
+        }
+
+        internal void TryBuy(UpgradeType type)
+        {
+            if (MetaProgress.IsMaxed(type))
+            {
+                if (Hud != null)
+                    Hud.ShowToast("MEJORA AL MÁXIMO", 1.1f, UIFactory.Hex("#9AA0AE"));
+                return;
+            }
+
+            if (!MetaProgress.CanBuy(type))
+            {
+                if (Hud != null)
+                    Hud.ShowToast("MONEDAS INSUFICIENTES", 1.1f, UIFactory.Hex("#E0485C"));
+                if (Audio != null)
+                    Audio.Play(Sfx.Hurt, 0.35f);
+                return;
+            }
+
+            if (!MetaProgress.Buy(type))
+                return;
+            if (Phase == RunPhase.SafeRoom)
+                Menu.RefreshSafeRoom();
+
+            if (Hud != null)
+            {
+                Hud.RefreshShop();
+                Hud.ShowToast("MEJORA PERMANENTE COMPRADA", 1.3f, UIFactory.Hex("#7DFFB2"));
+            }
+
+            if (Audio != null)
+                Audio.Play(Sfx.Heal, 0.7f);
+        }
+
+        // ------------------------------------------------------------- combat API
+
+        public void DamageActiveEnemy(float damage, Vector3 hitPoint, Vector3 knock,
+            float knockForce, float stun, bool heavy)
+        {
+            if (Boss != null && Boss.Health != null && !Boss.Health.IsDead)
+            {
+                Boss.TakeDamage(damage, hitPoint, knock, knockForce, stun, heavy);
+                return;
+            }
+
+            EnemyController target = NearestEnemy();
+            if (target != null && target.Health != null && !target.Health.IsDead)
+                target.TakeDamage(damage, hitPoint, knock, knockForce, stun, heavy);
+        }
+
+        public void DamageArea(Vector3 center, float radius, float damage, float knockForce,
+            float stun, bool heavy, bool critical)
+        {
+            bool hitAny = false;
+
+            if (Boss != null && Boss.Health != null && !Boss.Health.IsDead)
+            {
+                float distance = Vector3.Distance(center, Boss.transform.position);
+                if (distance <= radius)
+                {
+                    Vector3 knock = (Boss.transform.position - center).normalized;
+                    Boss.TakeDamage(damage, Boss.transform.position + Vector3.up * 1.9f,
+                        knock, knockForce, stun, heavy);
+                    Hud.ShowDamage(Boss.transform.position + Vector3.up * 2.1f, damage, true);
+                    hitAny = true;
+                }
+            }
+
+            EnemyController[] snapshot = enemies.ToArray();
+            for (int i = 0; i < snapshot.Length; i++)
+            {
+                EnemyController enemy = snapshot[i];
+                if (enemy == null || enemy.Health == null || enemy.Health.IsDead)
+                    continue;
+
+                float distance = Vector3.Distance(center, enemy.transform.position);
+                if (distance > radius)
+                    continue;
+
+                Vector3 knock = (enemy.transform.position - center).normalized;
+                if (knock.sqrMagnitude < 0.01f)
+                    knock = Vector3.forward;
+
+                enemy.TakeDamage(damage, enemy.transform.position + Vector3.up * 1.15f,
+                    knock, knockForce, stun, heavy);
+                Hud.ShowDamage(enemy.transform.position + Vector3.up * 1.4f, damage, heavy);
+                hitAny = true;
+            }
+
+            if (hitAny && CameraRig != null)
+                CameraRig.AddTrauma(0.2f);
+        }
+
+        // ------------------------------------------------------------- helpers
+
+        private EnemyController NearestEnemy()
+        {
+            EnemyController nearest = null;
+            float best = float.MaxValue;
+            Vector3 origin = Player != null ? Player.transform.position : Vector3.zero;
+
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                EnemyController enemy = enemies[i];
+                if (enemy == null || enemy.Health == null || enemy.Health.IsDead)
+                    continue;
+
+                float distance = (enemy.transform.position - origin).sqrMagnitude;
+                if (distance < best)
+                {
+                    best = distance;
+                    nearest = enemy;
+                }
+            }
+
+            return nearest;
+        }
+
+        private void RefreshPrimaryEnemy()
+        {
+            Enemy = NearestEnemy();
+        }
+
+        public Vector3 ClampPlayerPosition(Vector3 position)
+        {
+            return ClampCombat(position, 0.55f);
+        }
+
+        public Vector3 ClampEnemyPosition(Vector3 position, float margin = 0.35f)
+        {
+            return ClampCombat(position, margin);
+        }
+
+        private Vector3 ClampCombat(Vector3 position, float margin)
+        {
+            if ((Phase == RunPhase.Playing || Phase == RunPhase.Boss ||
+                 Phase == RunPhase.Clear || Phase == RunPhase.Upgrade) && roomRadius > 0.5f)
+            {
+                return ClampCircle(position, roomCenter, Mathf.Max(1f, roomRadius - margin));
+            }
+
+            return ClampCircle(position, Vector3.zero, Mathf.Max(1f, ArenaRadius - margin));
+        }
+
+        private static Vector3 ClampCircle(Vector3 position, Vector3 center, float radius)
+        {
+            Vector2 delta = new Vector2(position.x - center.x, position.z - center.z);
+            if (delta.sqrMagnitude > radius * radius)
+                delta = delta.normalized * radius;
+            return new Vector3(center.x + delta.x, 0f, center.z + delta.y);
+        }
+
+        // ------------------------------------------------------------- room markers
+
+        private void BuildRoomMarkers(bool bossArena)
+        {
+            ClearRoomMarkers();
+
+            ZoneDefinition zone = CurrentZone;
+            Color accent = zone != null ? zone.Accent : UIFactory.Hex("#E7C255");
+            Color gateColor = bossArena ? UIFactory.Hex("#E0485C") : accent;
+
+            roomMarkerRoot = new GameObject(bossArena ? "BossArena" : "RoomMarkers");
+            roomMarkerRoot.transform.SetParent(transform, false);
+            roomMarkerRoot.transform.position = roomCenter;
+            if (bossArena && zone != null && zone.IsFinal)
+                ArenaBuilder.BuildAmphitheater(roomMarkerRoot.transform, Mat, roomRadius);
+
+            roomMarkerMaterial = Mat.GlowInstance(Mat.GoldGlow, accent, 1.8f, 0.55f);
+            Geo.MeshObject("RoomRing", roomMarkerRoot.transform, Geo.RingMesh(roomRadius - 0.22f, roomRadius, 72),
+                roomMarkerMaterial, new Vector3(0f, 0.06f, 0f), Vector3.one);
+
+            roomGateMaterial = Mat.GlowInstance(Mat.WhiteGlow, gateColor, 2.2f, 0.32f);
+
+            for (int i = 0; i < 4; i++)
+            {
+                float angle = i * 90f;
+                Quaternion rotation = Quaternion.Euler(0f, angle, 0f);
+                Vector3 local = rotation * Vector3.forward * roomRadius;
+                Vector3 tangent = rotation * Vector3.right;
+
+                GameObject gate = new GameObject("Door_" + i);
+                gate.transform.SetParent(roomMarkerRoot.transform, false);
+                gate.transform.localPosition = local;
+                gate.transform.localRotation = rotation;
+
+                Geo.Primitive("GateWall", gate.transform, PrimitiveType.Cube, roomGateMaterial,
+                    Vector3.zero, new Vector3(3.4f, 2.6f, 0.2f));
+
+                Geo.Primitive("GatePillarL", gate.transform, PrimitiveType.Cylinder, Mat.Gold,
+                    -tangent * 1.9f + Vector3.up * 1.3f, new Vector3(0.22f, 1.3f, 0.22f));
+                Geo.Primitive("GatePillarR", gate.transform, PrimitiveType.Cylinder, Mat.Gold,
+                    tangent * 1.9f + Vector3.up * 1.3f, new Vector3(0.22f, 1.3f, 0.22f));
+
+                Geo.MeshObject("GateLamp", gate.transform, Geo.OctahedronMesh(1f), roomGateMaterial,
+                    Vector3.up * 2.9f, new Vector3(0.26f, 0.26f, 0.26f));
+
+                roomGates.Add(gate);
+            }
+        }
+
+        private void SetRoomOpen(bool open)
+        {
+            for (int i = 0; i < roomGates.Count; i++)
+            {
+                if (roomGates[i] != null)
+                    roomGates[i].SetActive(!open);
+            }
+
+            if (roomMarkerMaterial != null)
+            {
+                Color color = open ? UIFactory.Hex("#7DFFB2") :
+                    (CurrentZone != null ? CurrentZone.Accent : UIFactory.Hex("#E7C255"));
+                roomMarkerMaterial.SetColor("_Color", color);
+                roomMarkerMaterial.SetColor("_EmissionColor", color);
+            }
+        }
+
+        private void ClearRoomMarkers()
+        {
+            if (roomMarkerRoot != null)
+                Destroy(roomMarkerRoot);
+
+            roomMarkerRoot = null;
+            roomGates.Clear();
+
+            if (roomMarkerMaterial != null)
+            {
+                DemoAssets.Release(roomMarkerMaterial);
+                roomMarkerMaterial = null;
+            }
+
+            if (roomGateMaterial != null)
+            {
+                DemoAssets.Release(roomGateMaterial);
+                roomGateMaterial = null;
+            }
+        }
+
+        // ------------------------------------------------------------- cleanup
+
+        private void ClearEnemies()
+        {
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                if (enemies[i] != null)
+                    Destroy(enemies[i].gameObject);
+            }
+
+            enemies.Clear();
+            Enemy = null;
+
+            if (Boss != null)
+            {
+                Destroy(Boss.gameObject);
+                Boss = null;
+            }
+        }
+
+        private void ClearEffects()
+        {
+            if (FxRoot == null)
+                return;
+
+            for (int i = FxRoot.childCount - 1; i >= 0; i--)
+                Destroy(FxRoot.GetChild(i).gameObject);
         }
 
         public void HitStop(float duration, float scale)
         {
-            if (duration <= 0f)
+            if (duration <= 0f || Phase == RunPhase.Paused)
                 return;
 
             hitStopTimer = Mathf.Max(hitStopTimer, duration);
@@ -220,7 +1369,7 @@ namespace RogueLiteDemo
 
         private void UpdateHitStop()
         {
-            if (hitStopTimer <= 0f)
+            if (hitStopTimer <= 0f || Phase == RunPhase.Paused)
                 return;
 
             hitStopTimer -= Time.unscaledDeltaTime;
@@ -238,6 +1387,7 @@ namespace RogueLiteDemo
             DemoAssets.DisposeAll();
             Geo.ReleaseGeneratedMeshes();
             UIFactory.ResetCache();
+            CampusSprites.ResetCache();
         }
 
         private void OnDestroy()

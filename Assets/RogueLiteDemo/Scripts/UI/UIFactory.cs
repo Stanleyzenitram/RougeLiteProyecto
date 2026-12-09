@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace RogueLiteDemo
@@ -71,7 +73,8 @@ namespace RogueLiteDemo
             return rt;
         }
 
-        public static Image Image(Transform parent, string name, Sprite sprite, Color color, bool sliced = false)
+        public static Image Image(Transform parent, string name, Sprite sprite, Color color,
+            bool sliced = false, bool raycastTarget = false)
         {
             GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
             RectTransform rt = go.GetComponent<RectTransform>();
@@ -85,7 +88,7 @@ namespace RogueLiteDemo
             Image image = go.GetComponent<Image>();
             image.sprite = sprite;
             image.color = color;
-            image.raycastTarget = false;
+            image.raycastTarget = raycastTarget;
             if (sliced)
             {
                 image.type = UnityEngine.UI.Image.Type.Sliced;
@@ -151,6 +154,59 @@ namespace RogueLiteDemo
             return root;
         }
 
+        public static Text ActionButton(Transform parent, string label, float x, float y,
+            float width, System.Action onClick)
+        {
+            Image face = Image(parent, label, Rounded, Hex("#344253"), true);
+            face.rectTransform.anchoredPosition = new Vector2(x, y);
+            face.rectTransform.sizeDelta = new Vector2(width, 46f);
+            Text caption = Text(face.transform, "Label", label, 16, Color.white);
+            Stretch(caption.rectTransform, 0, 0, 0, 0);
+            MakeButton(face, onClick);
+            return caption;
+        }
+
+        public static void EnsurePointerInput(Transform parent)
+        {
+            EventSystem events = EventSystem.current;
+            if (events == null)
+            {
+                events = new GameObject("EventSystem").AddComponent<EventSystem>();
+                events.transform.SetParent(parent, false);
+            }
+            if (events.GetComponent<BaseInputModule>() == null)
+                events.gameObject.AddComponent<InputSystemUIInputModule>();
+            events.sendNavigationEvents = false; // Keyboard shortcuts are handled by GameManager.
+        }
+
+        public static Button MakeButton(Image target, System.Action onClick)
+        {
+            if (target == null)
+                return null;
+
+            target.raycastTarget = true;
+            Button button = target.gameObject.GetComponent<Button>();
+            if (button == null)
+                button = target.gameObject.AddComponent<Button>();
+
+            button.targetGraphic = target;
+            button.transition = Selectable.Transition.ColorTint;
+            ColorBlock colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.18f, 1.18f, 1.18f, 1f);
+            colors.pressedColor = new Color(0.82f, 0.82f, 0.82f, 1f);
+            colors.selectedColor = new Color(1.08f, 1.08f, 1.08f, 1f);
+            colors.disabledColor = new Color(0.55f, 0.55f, 0.55f, 0.7f);
+            colors.colorMultiplier = 1f;
+            colors.fadeDuration = 0.08f;
+            button.colors = colors;
+
+            button.onClick.RemoveAllListeners();
+            if (onClick != null)
+                button.onClick.AddListener(() => onClick());
+            return button;
+        }
+
         public static Image Bar(
             Transform parent,
             string name,
@@ -159,7 +215,7 @@ namespace RogueLiteDemo
             Color fillColor,
             out RectTransform fillRect)
         {
-            Image backgroundImage = Image(parent, name, Rounded, background, true);
+            Image backgroundImage = Image(parent, name, Rounded, background, true, false);
             backgroundImage.rectTransform.sizeDelta = size;
 
             Image fill = Image(backgroundImage.transform, "Fill", Rounded, fillColor, true);

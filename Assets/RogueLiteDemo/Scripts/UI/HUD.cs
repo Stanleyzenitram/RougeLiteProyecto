@@ -43,6 +43,8 @@ namespace RogueLiteDemo
 
         private CanvasGroup enemyGroup;
         private RectTransform enemyFillRect;
+        private Image enemyFillImage;
+        private Text enemyNameText;
         private Text enemyHpText;
 
         private Image powerOverlay;
@@ -52,6 +54,16 @@ namespace RogueLiteDemo
 
         private Text waveText;
         private Text killsText;
+        private Text coinsText;
+
+        private CanvasGroup shopGroup;
+        private Text shopCoinsText;
+        private Text shopHintText;
+        private Text shopTitleText;
+        private readonly Text[] shopNames = new Text[MetaProgress.UpgradeCount];
+        private readonly Text[] shopLevels = new Text[MetaProgress.UpgradeCount];
+        private readonly Text[] shopCosts = new Text[MetaProgress.UpgradeCount];
+        private readonly Image[] shopRows = new Image[MetaProgress.UpgradeCount];
 
         private Image damageFlash;
         private Image lowHealthVignette;
@@ -61,6 +73,8 @@ namespace RogueLiteDemo
 
         private CanvasGroup introGroup;
         private CanvasGroup deathGroup;
+        private Text deathTitle;
+        private Text deathSubtitle;
         private Text deathStats;
         private CanvasGroup toastGroup;
         private Text toastText;
@@ -105,7 +119,7 @@ namespace RogueLiteDemo
 
         private void BuildCanvas()
         {
-            GameObject go = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+            GameObject go = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             go.transform.SetParent(transform, false);
 
             canvas = go.GetComponent<Canvas>();
@@ -141,10 +155,10 @@ namespace RogueLiteDemo
             Image accent = UIFactory.Image(panel, "Accent", UIFactory.Rounded, new Color(Gold.r, Gold.g, Gold.b, 0.85f), true);
             UIFactory.Place(accent.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(11f, -14f), new Vector2(4f, 108f));
 
-            Text name = UIFactory.Text(panel, "Name", "KYROS", 26, Ivory, TextAnchor.MiddleLeft, FontStyle.Bold);
+            Text name = UIFactory.Text(panel, "Name", "ESTUDIANTE", 26, Ivory, TextAnchor.MiddleLeft, FontStyle.Bold);
             UIFactory.Place(name.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -8f), new Vector2(280f, 32f));
 
-            Text subtitle = UIFactory.Text(panel, "Subtitle", "EL ERRANTE", 11, Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
+            Text subtitle = UIFactory.Text(panel, "Subtitle", "INGENIERÍA EN SISTEMAS", 11, Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
             UIFactory.Place(subtitle.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -38f), new Vector2(280f, 16f));
 
             UIFactory.Bar(panel, "HealthBar", new Vector2(348f, 24f),
@@ -163,7 +177,7 @@ namespace RogueLiteDemo
             UIFactory.Place(dashPipTemplate.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(116f, -88f), new Vector2(19f, 19f));
             dashPips.Add(dashPipTemplate);
 
-            for (int i = 1; i < 2; i++)
+            for (int i = 1; i < 4; i++)
             {
                 Image pip = UIFactory.Image(panel, "DashPip" + i, UIFactory.Diamond, Gold);
                 UIFactory.Place(pip.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
@@ -172,7 +186,7 @@ namespace RogueLiteDemo
             }
 
             Text hint = UIFactory.Text(panel, "DashHint", "ESPACIO", 9, new Color(0.6f, 0.63f, 0.7f, 0.8f), TextAnchor.MiddleLeft);
-            UIFactory.Place(hint.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(182f, -90f), new Vector2(100f, 20f));
+            UIFactory.Place(hint.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(222f, -90f), new Vector2(100f, 20f));
         }
 
         private void BuildEnemyPanel()
@@ -185,7 +199,8 @@ namespace RogueLiteDemo
 
             Text name = UIFactory.Text(panel, "EnemyName", "ESPECTRO ERRANTE", 18, new Color(1f, 0.78f, 0.55f),
                 TextAnchor.MiddleCenter, FontStyle.Bold);
-            UIFactory.Place(name.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(400f, 24f));
+            UIFactory.Place(name.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(500f, 24f));
+            enemyNameText = name;
 
             enemyHpText = UIFactory.Text(panel, "EnemyHp", "180", 11, Muted, TextAnchor.MiddleRight);
             UIFactory.Place(enemyHpText.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-18f, -14f), new Vector2(80f, 18f));
@@ -194,6 +209,7 @@ namespace RogueLiteDemo
                 new Color(0.015f, 0.018f, 0.026f, 0.9f), UIFactory.Hex("#E76A32"), out enemyFillRect);
             RectTransform barRect = enemyFillRect.parent.GetComponent<RectTransform>();
             UIFactory.Place(barRect, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -42f), new Vector2(500f, 10f));
+            enemyFillImage = enemyFillRect.GetComponent<Image>();
         }
 
         private void BuildPowerPanel()
@@ -236,14 +252,17 @@ namespace RogueLiteDemo
 
         private void BuildTopRight()
         {
-            waveText = UIFactory.Text(canvas.transform, "WaveText", "OLEADA 01", 22, Gold, TextAnchor.MiddleRight, FontStyle.Bold);
-            UIFactory.Place(waveText.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-38f, -30f), new Vector2(300f, 30f));
+            waveText = UIFactory.Text(canvas.transform, "WaveText", "ZONA 01 / 05", 22, Gold, TextAnchor.MiddleRight, FontStyle.Bold);
+            UIFactory.Place(waveText.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-38f, -26f), new Vector2(620f, 30f));
 
-            killsText = UIFactory.Text(canvas.transform, "KillsText", "VÍCTIMAS 00", 11, Muted, TextAnchor.MiddleRight);
-            UIFactory.Place(killsText.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-38f, -56f), new Vector2(300f, 18f));
+            killsText = UIFactory.Text(canvas.transform, "KillsText", "VÍCTIMAS 00  ·  OBJETIVO 0/3", 11, Muted, TextAnchor.MiddleRight);
+            UIFactory.Place(killsText.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-38f, -54f), new Vector2(620f, 18f));
+
+            coinsText = UIFactory.Text(canvas.transform, "CoinsText", "MONEDAS 000", 12, Gold, TextAnchor.MiddleRight, FontStyle.Bold);
+            UIFactory.Place(coinsText.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-38f, -76f), new Vector2(620f, 18f));
 
             Image line = UIFactory.Image(canvas.transform, "WaveLine", UIFactory.Rounded, new Color(Gold.r, Gold.g, Gold.b, 0.65f), true);
-            UIFactory.Place(line.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-38f, -78f), new Vector2(130f, 2f));
+            UIFactory.Place(line.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-38f, -98f), new Vector2(180f, 2f));
         }
 
         private void BuildControls()
@@ -253,7 +272,9 @@ namespace RogueLiteDemo
                 "<color=#E7C255>CLIC IZQ / J</color> Atacar     " +
                 "<color=#E7C255>ESPACIO / SHIFT</color> Esquivar     " +
                 "<color=#E7C255>E / CLIC DER</color> Poder\n" +
-                "<color=#9AA0AE>M</color> Sonido     <color=#9AA0AE>R</color> Reiniciar     Mando compatible";
+                "<color=#9AA0AE>ESC / P</color> Pausa     <color=#9AA0AE>M</color> Sonido     " +
+                "<color=#9AA0AE>R</color> Reiniciar     " +
+                "Sala de mejoras: <color=#E7C255>1-7</color> comprar";
 
             Text controls = UIFactory.Text(canvas.transform, "Controls", text, 11,
                 new Color(0.64f, 0.67f, 0.74f), TextAnchor.LowerLeft);
@@ -300,24 +321,25 @@ namespace RogueLiteDemo
                 new Color(0.01f, 0.015f, 0.025f, 0.35f));
             UIFactory.Place(backdrop.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 12f), new Vector2(900f, 300f));
 
-            Text title = UIFactory.Text(go.transform, "Title", "EL DESCENSO", 62, Ivory, TextAnchor.MiddleCenter, FontStyle.Bold);
-            UIFactory.Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 92f), new Vector2(900f, 78f));
+            Text title = UIFactory.Text(go.transform, "Title", "SOBREVIVIENDO A LA CARRERA", 46, Ivory, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UIFactory.Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 92f), new Vector2(1200f, 78f));
 
             Image line = UIFactory.Image(go.transform, "Line", UIFactory.Rounded, new Color(Gold.r, Gold.g, Gold.b, 0.9f), true);
-            UIFactory.Place(line.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 48f), new Vector2(260f, 2f));
+            UIFactory.Place(line.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 48f), new Vector2(320f, 2f));
 
-            Text subtitle = UIFactory.Text(go.transform, "Subtitle", "DEMO DE COMBATE  ·  FIGURAS GEOMÉTRICAS", 14,
+            Text subtitle = UIFactory.Text(go.transform, "Subtitle", "UTESA  ·  INGENIERÍA EN SISTEMAS COMPUTACIONALES", 14,
                 Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
             UIFactory.Place(subtitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(900f, 22f));
 
             Text hint = UIFactory.Text(go.transform, "Hint",
-                "Sobrevive a las oleadas del espectro.\nEsquiva con invulnerabilidad y encadena tres golpes.",
+                "Cruza las 5 zonas del campus, derrota a los profesores\ny gasta las monedas en mejoras permanentes.",
                 13, Muted, TextAnchor.MiddleCenter);
             UIFactory.Place(hint.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -34f), new Vector2(900f, 46f));
         }
 
         private void BuildDeath()
-        {            GameObject go = new GameObject("Death", typeof(RectTransform), typeof(CanvasGroup));
+        {
+            GameObject go = new GameObject("RunEnd", typeof(RectTransform), typeof(CanvasGroup));
             go.transform.SetParent(canvas.transform, false);
             RectTransform rt = go.GetComponent<RectTransform>();
             UIFactory.Stretch(rt, 0f, 0f, 0f, 0f);
@@ -325,20 +347,84 @@ namespace RogueLiteDemo
             deathGroup.alpha = 0f;
             go.SetActive(false);
 
-            Image black = UIFactory.Image(go.transform, "Black", UIFactory.Rounded, new Color(0.008f, 0.01f, 0.018f, 0.82f));
+            Image black = UIFactory.Image(go.transform, "Black", UIFactory.Rounded, new Color(0.008f, 0.01f, 0.018f, 0.86f));
             UIFactory.Stretch(black.rectTransform, -10f, -10f, -10f, -10f);
 
             Image red = UIFactory.Image(go.transform, "RedVignette", UIFactory.Vignette, new Color(0.55f, 0.02f, 0.04f, 0.45f));
             UIFactory.Stretch(red.rectTransform, 0f, 0f, 0f, 0f);
 
-            Text title = UIFactory.Text(go.transform, "DeathTitle", "HAS CAÍDO", 70, Crimson, TextAnchor.MiddleCenter, FontStyle.Bold);
-            UIFactory.Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 50f), new Vector2(1000f, 90f));
+            deathTitle = UIFactory.Text(go.transform, "DeathTitle", "HAS CAÍDO", 62, Crimson, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UIFactory.Place(deathTitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 385f), new Vector2(1200f, 80f));
 
-            Text prompt = UIFactory.Text(go.transform, "DeathPrompt", "PULSA  R  PARA RENACER", 20, Ivory, TextAnchor.MiddleCenter, FontStyle.Bold);
-            UIFactory.Place(prompt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -32f), new Vector2(800f, 30f));
+            deathSubtitle = UIFactory.Text(go.transform, "DeathSubtitle", "", 15, Ivory, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UIFactory.Place(deathSubtitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 330f), new Vector2(1100f, 24f));
 
             deathStats = UIFactory.Text(go.transform, "DeathStats", "", 13, Muted, TextAnchor.MiddleCenter);
-            UIFactory.Place(deathStats.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -66f), new Vector2(800f, 20f));
+            UIFactory.Place(deathStats.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 298f), new Vector2(1100f, 22f));
+
+            RectTransform panel = UIFactory.Panel(go.transform, "ShopPanel", new Vector2(940f, 700f),
+                PanelFill, new Color(PanelBorder.r, PanelBorder.g, PanelBorder.b, 0.9f), 2f);
+            UIFactory.Place(panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -70f), new Vector2(940f, 700f));
+            shopGroup = panel.gameObject.AddComponent<CanvasGroup>();
+
+            shopTitleText = UIFactory.Text(panel, "ShopTitle", "SALA DE MEJORAS", 24, Gold,
+                TextAnchor.MiddleLeft, FontStyle.Bold);
+            UIFactory.Place(shopTitleText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(26f, -12f), new Vector2(420f, 30f));
+
+            shopCoinsText = UIFactory.Text(panel, "ShopCoins", "MONEDAS DISPONIBLES: 0", 14, Ivory,
+                TextAnchor.MiddleRight, FontStyle.Bold);
+            UIFactory.Place(shopCoinsText.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f),
+                new Vector2(-26f, -16f), new Vector2(420f, 24f));
+
+            for (int i = 0; i < MetaProgress.UpgradeCount; i++)
+            {
+                float y = -52f - i * 60f;
+
+                Image row = UIFactory.Image(panel, "ShopRow" + i, UIFactory.Rounded,
+                    new Color(0.055f, 0.065f, 0.095f, 0.9f), true);
+                UIFactory.Place(row.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                    new Vector2(0f, y), new Vector2(880f, 50f));
+                shopRows[i] = row;
+                UpgradeType type = (UpgradeType)i;
+                UIFactory.MakeButton(row, () => game.TryBuy(type));
+
+                Image badge = UIFactory.Image(row.transform, "Key", UIFactory.Rounded,
+                    new Color(Gold.r, Gold.g, Gold.b, 0.9f), true);
+                UIFactory.Place(badge.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+                    new Vector2(14f, 0f), new Vector2(30f, 30f));
+
+                Text key = UIFactory.Text(badge.transform, "KeyText", (i + 1).ToString(), 15,
+                    new Color(0.06f, 0.05f, 0.02f), TextAnchor.MiddleCenter, FontStyle.Bold);
+                UIFactory.Stretch(key.rectTransform, 0f, 0f, 0f, 0f);
+
+                shopNames[i] = UIFactory.Text(row.transform, "Name", MetaProgress.Name((UpgradeType)i), 15, Ivory,
+                    TextAnchor.MiddleLeft, FontStyle.Bold);
+                UIFactory.Place(shopNames[i].rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                    new Vector2(58f, -4f), new Vector2(280f, 20f));
+
+                Text description = UIFactory.Text(row.transform, "Description",
+                    MetaProgress.Description((UpgradeType)i), 9, Muted, TextAnchor.MiddleLeft);
+                UIFactory.Place(description.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                    new Vector2(58f, -25f), new Vector2(380f, 15f));
+
+                shopLevels[i] = UIFactory.Text(row.transform, "Level", "NIVEL 0/5", 12, Muted,
+                    TextAnchor.MiddleRight, FontStyle.Bold);
+                UIFactory.Place(shopLevels[i].rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f),
+                    new Vector2(-210f, -8f), new Vector2(170f, 22f));
+
+                shopCosts[i] = UIFactory.Text(row.transform, "Cost", "0 MONEDAS", 13, Gold,
+                    TextAnchor.MiddleRight, FontStyle.Bold);
+                UIFactory.Place(shopCosts[i].rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f),
+                    new Vector2(-22f, -8f), new Vector2(180f, 22f));
+            }
+
+            UIFactory.ActionButton(panel, "Volver a la sala segura [Enter]", 0, -245, 400, game.EnterSafeRoom);
+            shopHintText = UIFactory.Text(panel, "ShopHint",
+                "PULSA 1-7 PARA COMPRAR  ·  R / ENTER PARA SALIR", 11, Muted,
+                TextAnchor.MiddleCenter, FontStyle.Bold);
+            UIFactory.Place(shopHintText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 12f), new Vector2(900f, 18f));
         }
 
         private void BuildScreenFlash()
@@ -385,19 +471,32 @@ namespace RogueLiteDemo
                 dashPips[i].rectTransform.localScale = Vector3.one * scale;
             }
 
-            EnemyController enemy = game.Enemy;
-            bool showEnemy = enemy != null && enemy.Health != null && !enemy.Health.IsDead;
+            Health activeHealth = game.ActiveEnemyHealth;
+            bool showEnemy = activeHealth != null && !activeHealth.IsDead;
             enemyAlpha = Mathf.MoveTowards(enemyAlpha, showEnemy ? 1f : 0f, dt * 5f);
             if (enemyGroup != null)
                 enemyGroup.alpha = enemyAlpha;
 
             if (showEnemy)
             {
-                enemyHpDisplay = Mathf.Lerp(enemyHpDisplay, enemy.Health.Normalized, 1f - Mathf.Exp(-13f * dt));
+                bool boss = game.ActiveEnemyIsBoss;
+                if (enemyNameText != null)
+                {
+                    enemyNameText.text = game.ActiveEnemyName;
+                    ZoneDefinition zone = game.CurrentZone;
+                    enemyNameText.color = boss
+                        ? (zone != null ? zone.Accent : Gold)
+                        : new Color(1f, 0.78f, 0.55f);
+                }
+
+                if (enemyFillImage != null)
+                    enemyFillImage.color = boss ? UIFactory.Hex("#D84155") : UIFactory.Hex("#E76A32");
+
+                enemyHpDisplay = Mathf.Lerp(enemyHpDisplay, activeHealth.Normalized, 1f - Mathf.Exp(-13f * dt));
                 if (enemyFillRect != null)
                     enemyFillRect.anchorMax = new Vector2(Mathf.Max(0.012f, enemyHpDisplay), 1f);
                 if (enemyHpText != null)
-                    enemyHpText.text = $"{Mathf.CeilToInt(enemy.Health.Current)} / {Mathf.RoundToInt(enemy.Health.Max)}";
+                    enemyHpText.text = $"{Mathf.CeilToInt(activeHealth.Current)} / {Mathf.RoundToInt(activeHealth.Max)}";
             }
             else
             {
@@ -423,10 +522,26 @@ namespace RogueLiteDemo
                 powerIconRect.localScale = Vector3.one * pulse;
             }
 
+            ZoneDefinition currentZone = game.CurrentZone;
             if (waveText != null)
-                waveText.text = $"OLEADA {game.Wave:00}";
+            {
+                waveText.text = currentZone == null
+                    ? "PREPARANDO CARRERA"
+                    : $"ZONA {game.ZoneIndex + 1:00} / {game.ZoneCount:00}  ·  {currentZone.ShortName}";
+            }
+
             if (killsText != null)
-                killsText.text = $"VÍCTIMAS {game.Kills:00}";
+            {
+                if (game.Phase == RunPhase.Boss)
+                    killsText.text = $"JEFE  ·  {game.ActiveEnemyName}";
+                else if (game.Phase == RunPhase.Clear)
+                    killsText.text = "ZONA SUPERADA";
+                else
+                    killsText.text = $"VÍCTIMAS {game.Kills:00}  ·  OBJETIVO {game.ZoneKills}/{game.ZoneQuota}";
+            }
+
+            if (coinsText != null)
+                coinsText.text = $"MONEDAS {MetaProgress.Coins:000}  ·  ESTA CARRERA +{game.CoinsEarned}";
 
             if (lowHealthVignette != null)
             {
@@ -504,6 +619,26 @@ namespace RogueLiteDemo
 
         public void ShowDamage(Vector3 worldPosition, float amount, bool heavy = false, bool playerDamage = false)
         {
+            Color color;
+            if (playerDamage)
+                color = UIFactory.Hex("#FF6B72");
+            else if (heavy)
+                color = UIFactory.Hex("#FFD45C");
+            else
+                color = UIFactory.Hex("#FBEFD8");
+
+            ShowFloatingText(worldPosition, Mathf.RoundToInt(amount).ToString(), color,
+                heavy ? 30 : 25, heavy ? 1.45f : 1f, heavy ? 0.95f : 0.8f);
+        }
+
+        public void ShowCoinGain(Vector3 worldPosition, int amount)
+        {
+            ShowFloatingText(worldPosition, "+" + amount, UIFactory.Hex("#FFD45C"), 20, 1f, 1.1f);
+        }
+
+        private void ShowFloatingText(Vector3 worldPosition, string content, Color color,
+            int fontSize, float scale, float life)
+        {
             if (numbers.Count == 0)
                 return;
 
@@ -538,20 +673,14 @@ namespace RogueLiteDemo
 
             number.Active = true;
             number.Age = 0f;
-            number.Life = heavy ? 0.95f : 0.8f;
-            number.Scale = heavy ? 1.45f : 1f;
+            number.Life = life;
+            number.Scale = scale;
             number.Start = local + new Vector2(Random.Range(-14f, 14f), Random.Range(-4f, 10f));
             number.Velocity = new Vector2(Random.Range(-28f, 28f), Random.Range(105f, 140f));
+            number.Color = color;
 
-            if (playerDamage)
-                number.Color = UIFactory.Hex("#FF6B72");
-            else if (heavy)
-                number.Color = UIFactory.Hex("#FFD45C");
-            else
-                number.Color = UIFactory.Hex("#FBEFD8");
-
-            number.Text.text = Mathf.RoundToInt(amount).ToString();
-            number.Text.fontSize = heavy ? 30 : 25;
+            number.Text.text = content;
+            number.Text.fontSize = fontSize;
             number.Text.gameObject.SetActive(true);
             number.Rect.anchoredPosition = number.Start;
         }
@@ -653,7 +782,23 @@ namespace RogueLiteDemo
                 toastGroup.alpha = 0f;
         }
 
-        public void ShowDeath(int wave, int kills)
+        public void ShowZoneBanner(ZoneDefinition zone, int index, int count)
+        {
+            if (zone == null)
+                return;
+
+            ShowToast($"ZONA {index + 1}/{count}  ·  {zone.Name}", 2.5f, zone.Accent);
+        }
+
+        public void ShowBossBanner(ZoneDefinition zone)
+        {
+            if (zone == null)
+                return;
+
+            ShowToast($"JEFE  ·  {zone.BossName}  ·  {zone.Subject}", 2.8f, zone.Accent);
+        }
+
+        public void ShowRunEnd(bool victory)
         {
             if (deathShown || deathGroup == null)
                 return;
@@ -662,8 +807,84 @@ namespace RogueLiteDemo
             deathFade = 0f;
             deathGroup.gameObject.SetActive(true);
             deathGroup.alpha = 0f;
-            if (deathStats != null)
-                deathStats.text = $"OLEADA ALCANZADA {wave:00}     ·     VÍCTIMAS {kills:00}";
+
+            ZoneDefinition zone = game != null ? game.CurrentZone : null;
+            int zoneNumber = game != null ? game.ZoneIndex + 1 : 0;
+            int zoneCount = game != null ? game.ZoneCount : 0;
+
+            if (deathTitle != null)
+            {
+                deathTitle.text = victory ? "CARRERA COMPLETADA" : "HAS CAÍDO";
+                deathTitle.color = victory ? Gold : Crimson;
+            }
+
+            if (deathSubtitle != null)
+            {
+                deathSubtitle.text = victory
+                    ? "TODAS LAS ZONAS DEL CAMPUS SUPERADAS"
+                    : $"CAÍDO EN {zone?.Name ?? "EL CAMPUS"}  ·  ZONA {zoneNumber}/{zoneCount}";
+            }
+
+            if (deathStats != null && game != null)
+            {
+                string best = SaveManager.Data != null ? MenuUI.FormatTime(game.RunTime) : "--:--";
+                deathStats.text =
+                    $"TIEMPO {best}     ·     VÍCTIMAS {game.Kills:00}     ·     " +
+                    $"JEFES {game.BossesDefeated}/{game.ZoneCount}     ·     " +
+                    $"ZONA {zoneNumber}/{zoneCount}     ·     MONEDAS +{game.CoinsEarned}";
+            }
+
+            if (shopTitleText != null)
+                shopTitleText.text = victory ? "SALA DE MEJORAS  ·  RECOMPENSA" : "SALA DE MEJORAS";
+
+            if (shopHintText != null)
+            {
+                shopHintText.text = victory
+                    ? "PULSA 1-7 PARA COMPRAR  ·  R / ENTER PARA VOLVER A LA SALA SEGURA"
+                    : "PULSA 1-7 PARA COMPRAR  ·  R / ENTER PARA VOLVER A LA SALA SEGURA";
+            }
+
+            RefreshShop();
+
+            if (shopGroup != null)
+                shopGroup.alpha = 1f;
+        }
+
+        public void RefreshShop()
+        {
+            int coins = MetaProgress.Coins;
+            if (shopCoinsText != null)
+                shopCoinsText.text = $"MONEDAS DISPONIBLES: {coins}";
+
+            for (int i = 0; i < MetaProgress.UpgradeCount; i++)
+            {
+                UpgradeType type = (UpgradeType)i;
+                int level = MetaProgress.Level(type);
+
+                if (shopLevels[i] != null)
+                    shopLevels[i].text = $"NIVEL {level}/{MetaProgress.MaxLevel}";
+
+                int cost = MetaProgress.Cost(type);
+                bool affordable = cost >= 0 && coins >= cost;
+
+                if (shopCosts[i] != null)
+                {
+                    shopCosts[i].text = cost < 0 ? "MÁXIMO" : $"{cost} MONEDAS";
+                    shopCosts[i].color = cost < 0
+                        ? Gold
+                        : (affordable ? UIFactory.Hex("#7DFFB2") : UIFactory.Hex("#E0485C"));
+                }
+
+                if (shopLevels[i] != null)
+                    shopLevels[i].color = level > 0 ? Gold : Muted;
+
+                if (shopRows[i] != null)
+                {
+                    shopRows[i].color = affordable
+                        ? new Color(0.075f, 0.115f, 0.11f, 0.95f)
+                        : new Color(0.055f, 0.065f, 0.095f, 0.9f);
+                }
+            }
         }
     }
 }

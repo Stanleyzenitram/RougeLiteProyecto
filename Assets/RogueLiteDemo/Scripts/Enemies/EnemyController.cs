@@ -14,8 +14,9 @@ namespace RogueLiteDemo
     }
 
     /// <summary>
-    /// One readable enemy archetype: orbits the player, telegraphs a lunge,
-    /// then commits. Light attacks stagger it; the Zeus power stuns it.
+    /// Modular enemy driven by an EnemyDefinition. The state machine is shared
+    /// by all five archetypes; the definition decides whether it lunges, shoots,
+    /// tanks or slams the ground.
     /// </summary>
     public class EnemyController : MonoBehaviour
     {
@@ -33,13 +34,17 @@ namespace RogueLiteDemo
         public Health Health { get; private set; }
         public EnemyVisuals Visuals { get; private set; }
         public GameManager Game { get; private set; }
+        public EnemyDefinition Definition { get; private set; }
+        public EnemyArchetype Archetype => Definition != null ? Definition.archetype : EnemyArchetype.EstudianteAgotado;
+        public bool IsElite { get; private set; }
+        public int CoinReward { get; private set; }
         public int Wave { get; private set; }
+        public int ZoneIndex { get; private set; }
+        public int ZoneKillIndex { get; private set; }
 
         private const float SpawnDuration = 0.9f;
-        private const float WindupDuration = 0.62f;
         private const float LungeDuration = 0.24f;
         private const float RecoverDuration = 0.62f;
-        private const float LungeSpeed = 16.5f;
 
         private PlayerController player;
         private Vector3 currentVelocity;
@@ -53,23 +58,47 @@ namespace RogueLiteDemo
         private float damage;
         private float moveSpeed;
         private float turnSpeed = 430f;
+        private float windupDuration = 0.62f;
+        private bool firedThisWindup;
 
-        public void Initialize(GameManager owner, int wave)
+        public void Initialize(GameManager owner, int wave, int zoneIndex = 0, int zoneKillIndex = 0)
+        {
+            Initialize(owner, EnemyDefinition.Pick(zoneIndex), wave, zoneIndex, zoneKillIndex, false);
+        }
+
+        public void Initialize(GameManager owner, EnemyDefinition definition, int wave,
+            int zoneIndex = 0, int zoneKillIndex = 0, bool elite = false)
         {
             Game = owner;
+            Definition = definition != null ? definition : EnemyDefinition.Get(EnemyArchetype.EstudianteAgotado);
             Wave = wave;
+            ZoneIndex = Mathf.Max(0, zoneIndex);
+            ZoneKillIndex = Mathf.Max(0, zoneKillIndex);
+            IsElite = elite;
             player = owner.Player;
+            turnSpeed = Definition.turnSpeed;
 
             Health = gameObject.AddComponent<Health>();
-            Health.Setup(170f + 45f * (wave - 1));
+            float health = Definition.baseHealth * DifficultyManager.EnemyHealthMultiplier;
+            if (elite)
+                health *= DifficultyManager.EliteHealthMultiplier;
+            Health.Setup(health);
 
-            damage = Mathf.Min(26f, 14f + (wave - 1) * 1.6f);
-            moveSpeed = Mathf.Min(6.4f, 4.1f + (wave - 1) * 0.12f);
+            damage = Definition.baseDamage * DifficultyManager.EnemyDamageMultiplier;
+            if (elite)
+                damage *= DifficultyManager.EliteDamageMultiplier;
+            damage = Mathf.Min(40f, damage);
 
-            Visuals = EnemyVisuals.Build(transform, owner.Mat);
+            moveSpeed = Definition.moveSpeed * DifficultyManager.EnemySpeedMultiplier;
+            windupDuration = Definition.heavy ? 1.0f : (Definition.ranged ? 0.7f : 0.62f);
+
+            float coinScale = elite ? DifficultyManager.EliteCoinMultiplier : 1f;
+            CoinReward = Mathf.Max(1, Mathf.RoundToInt(Definition.coinReward * coinScale));
+
+            Visuals = EnemyVisuals.Build(transform, owner.Mat, Definition, elite);
             Visuals.Bind(this);
 
-            attackCooldown = 1.35f;
+            attackCooldown = Definition.ranged ? 1.1f : 1.35f;
             orbitDirection = Random.value < 0.5f ? -1f : 1f;
             SetState(EnemyState.Spawning, SpawnDuration);
 
@@ -88,11 +117,11 @@ namespace RogueLiteDemo
             if (State == EnemyState.Dead)
                 return;
 
-            if (Game.IsGameOver)
+            if (Game.IsGameOver || Game.IsMenuPhase)
             {
                 currentVelocity = Vector3.MoveTowards(currentVelocity, Vector3.zero, 20f * dt);
                 knockVelocity = Vector3.MoveTowards(knockVelocity, Vector3.zero, 22f * dt);
-                transform.position = ClampToArena(transform.position + knockVelocity * dt);
+                transform.position = ClampPosition(transform.position + knockVelocity * dt);
                 return;
             }
 
@@ -126,7 +155,7 @@ namespace RogueLiteDemo
 
             transform.position += knockVelocity * dt;
             knockVelocity = Vector3.MoveTowards(knockVelocity, Vector3.zero, 24f * dt);
-            transform.position = ClampToArena(transform.position);
+            transform.position = ClampPosition(transform.position);
         }
 
         private void TickSpawning(float dt)
@@ -145,10 +174,11 @@ namespace RogueLiteDemo
         {
             attackCooldown -= dt;
             orbitTimer += dt;
-            if (orbitTimer > 2.2f)
+            float flipWindow = Definition.erratic ? 0.65f : 2.2f;
+            if (orbitTimer > flipWindow)
             {
                 orbitTimer = 0f;
-                if (Random.value < 0.35f)
+                if (Random.value < (Definition.erratic ? 0.7f : 0.35f))
                     orbitDirection *= -1f;
             }
 
@@ -157,29 +187,38 @@ namespace RogueLiteDemo
             float distance = toPlayer.magnitude;
             Vector3 toward = distance > 0.01f ? toPlayer / distance : transform.forward;
             Vector3 tangent = Vector3.Cross(Vector3.up, toward) * orbitDirection;
+            float preferred = Definition.preferredDistance;
+            bool ranged = Definition.ranged;
 
-            Vector3 desired = Vector3.zero;
-            if (distance > 4.6f)
+            Vector3 desired;
+            if (distance > preferred + (ranged ? 2.2f : 1.2f))
             {
                 desired = toward * moveSpeed;
             }
-            else if (distance < 2.5f)
+            else if (distance < preferred - (ranged ? 1.8f : 0.9f))
             {
-                desired = -toward * (moveSpeed * 0.75f) + tangent * (moveSpeed * 0.3f);
+                desired = -toward * (moveSpeed * (ranged ? 0.9f : 0.75f)) +
+                          tangent * (moveSpeed * 0.35f);
             }
             else
             {
-                desired = tangent * (moveSpeed * 0.55f) + toward * ((distance - 3.4f) * 0.7f);
+                desired = tangent * (moveSpeed * (ranged ? 0.55f : 0.5f)) +
+                          toward * ((distance - preferred) * 0.6f);
             }
+
+            if (Definition.erratic && Random.value < 0.02f)
+                desired += Random.insideUnitSphere * moveSpeed * 0.4f;
 
             currentVelocity = Vector3.MoveTowards(currentVelocity, desired, 22f * dt);
             transform.position += currentVelocity * dt;
             FaceDirection(toPlayer, turnSpeed * dt);
 
-            if (attackCooldown <= 0f && distance < 6.2f && distance > 1.4f)
+            bool inRange = distance < (ranged ? Definition.attackRange : 6.2f) && distance > 1.2f;
+            if (attackCooldown <= 0f && inRange)
             {
-                SetState(EnemyState.Windup, WindupDuration);
+                SetState(EnemyState.Windup, windupDuration);
                 currentVelocity *= 0.2f;
+                firedThisWindup = false;
                 Game.Audio.Play(Sfx.Slash, 0.28f, 0.02f);
             }
         }
@@ -195,28 +234,69 @@ namespace RogueLiteDemo
             if (StateTime < StateDuration * 0.58f)
                 FaceDirection(toPlayer, turnSpeed * dt);
 
-            if (StateTime >= StateDuration)
+            if (StateTime >= StateDuration && !firedThisWindup)
             {
+                firedThisWindup = true;
                 lungeDirection = toPlayer.sqrMagnitude > 0.001f ? toPlayer.normalized : transform.forward;
                 lungeDirection.y = 0f;
-                hitThisLunge = false;
-                ghostTimer = 0f;
-                SetState(EnemyState.Lunge, LungeDuration);
-                Game.Audio.Play(Sfx.Dash, 0.65f, 0.03f);
-                GameFx.TelegraphBurst(transform.position + lungeDirection * 1.2f, lungeDirection);
+
+                if (Definition.ranged)
+                {
+                    FireProjectiles(lungeDirection);
+                    SetState(EnemyState.Recover, 0.5f);
+                }
+                else if (Definition.heavy)
+                {
+                    Slam();
+                    SetState(EnemyState.Recover, 0.9f);
+                }
+                else
+                {
+                    hitThisLunge = false;
+                    ghostTimer = 0f;
+                    SetState(EnemyState.Lunge, LungeDuration * (Definition.erratic ? 0.75f : 1f));
+                    Game.Audio.Play(Sfx.Dash, 0.65f, 0.03f);
+                    GameFx.TelegraphBurst(transform.position + lungeDirection * 1.2f, lungeDirection);
+                }
             }
+        }
+
+        private void FireProjectiles(Vector3 direction)
+        {
+            int count = Mathf.Clamp(Definition.projectileCount, 1, 5);
+            for (int i = 0; i < count; i++)
+            {
+                float spread = (i - (count - 1) * 0.5f) * 9f;
+                Vector3 aim = Quaternion.Euler(0f, spread, 0f) * direction;
+                Vector3 origin = transform.position + Vector3.up * 1.15f + aim * 0.9f;
+                EnemyProjectile.Spawn(origin, aim, Definition.projectileSpeed,
+                    damage * Definition.projectileDamageScale, Definition.Accent);
+            }
+
+            Game.Audio.Play(Sfx.Slash, 0.4f, 0.02f);
+            GameFx.Ring(transform.position, 0.3f, 1.6f, Definition.Accent, 0.3f, 0.1f);
+        }
+
+        private void Slam()
+        {
+            float radius = 5.2f * Mathf.Max(1f, Definition.bodyScale);
+            Shockwave.Spawn(transform.position, radius, 10f, damage * 0.85f, Definition.Accent);
+            GameFx.Ring(transform.position, 0.4f, radius, Definition.Accent, 0.4f, 0.15f);
+            Game.CameraRig.AddTrauma(0.3f);
+            Game.Audio.Play(Sfx.Power, 0.5f);
         }
 
         private void TickLunge(float dt)
         {
-            transform.position += lungeDirection * (LungeSpeed * dt);
+            float speed = Definition.erratic ? 19f : (Definition.tank ? 10f : 16.5f);
+            transform.position += lungeDirection * (speed * dt);
             FaceDirection(lungeDirection, 2000f * dt);
 
             ghostTimer -= dt;
             if (ghostTimer <= 0f)
             {
                 ghostTimer = 0.035f;
-                GameFx.Afterimage(transform.position, transform.rotation, UIFactory.Hex("#7A48C8"), true);
+                GameFx.Afterimage(transform.position, transform.rotation, Definition.Accent, true);
             }
 
             if (!hitThisLunge)
@@ -252,7 +332,10 @@ namespace RogueLiteDemo
             if (StateTime >= StateDuration)
             {
                 SetState(EnemyState.Chase, 0f);
-                attackCooldown = Mathf.Max(0.9f, 1.9f - Wave * 0.06f);
+                float cooldown = Definition.attackCooldown;
+                if (Definition.erratic)
+                    cooldown *= 0.75f;
+                attackCooldown = Mathf.Max(0.55f, cooldown - Wave * 0.02f);
             }
         }
 
@@ -262,7 +345,7 @@ namespace RogueLiteDemo
             if (StateTime >= StateDuration)
             {
                 SetState(EnemyState.Chase, 0f);
-                attackCooldown = Mathf.Max(0.8f, 1.3f - Wave * 0.03f);
+                attackCooldown = Mathf.Max(0.6f, 1.1f - Wave * 0.03f);
             }
         }
 
@@ -272,7 +355,11 @@ namespace RogueLiteDemo
             if (State == EnemyState.Dead || Health == null)
                 return;
 
-            float actual = Health.Damage(amount);
+            float incoming = amount;
+            if (Definition.tank && !heavy)
+                incoming *= 0.55f;
+
+            float actual = Health.Damage(incoming);
             if (actual <= 0f)
                 return;
 
@@ -282,7 +369,8 @@ namespace RogueLiteDemo
             knockDirection.y = 0f;
             if (knockDirection.sqrMagnitude < 0.01f)
                 knockDirection = transform.forward;
-            knockVelocity += knockDirection.normalized * knockForce;
+            float resistance = Definition.tank ? 0.55f : 1f;
+            knockVelocity += knockDirection.normalized * (knockForce * resistance);
 
             if (Health.IsDead)
             {
@@ -327,6 +415,11 @@ namespace RogueLiteDemo
 
             Quaternion target = Quaternion.LookRotation(direction.normalized, Vector3.up);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, target, maxRadians);
+        }
+
+        private Vector3 ClampPosition(Vector3 position)
+        {
+            return Game != null ? Game.ClampEnemyPosition(position, 0.35f) : ClampToArena(position);
         }
 
         private static Vector3 ClampToArena(Vector3 position)

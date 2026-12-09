@@ -13,6 +13,7 @@ namespace RogueLiteDemo
         private CharacterFlash flash;
 
         private Transform visual;
+        private CampusSprites art;
         private Transform legL;
         private Transform legR;
         private Transform armL;
@@ -42,6 +43,7 @@ namespace RogueLiteDemo
         public void Bind(PlayerController player)
         {
             owner = player;
+            art = CampusSprites.Attach(visual, player.transform, player, null, Color.white, 2.65f);
             if (flash != null)
                 flash.Capture();
         }
@@ -188,6 +190,7 @@ namespace RogueLiteDemo
 
         public void Flash()
         {
+            art?.Flash();
             if (flash != null)
                 flash.Flash(1f, UIFactory.Hex("#FF5A62"));
         }

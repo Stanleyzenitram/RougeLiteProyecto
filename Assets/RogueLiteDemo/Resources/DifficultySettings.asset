@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a704d6c68dfe804487effd7ee51996a, type: 3}
+  m_Name: DifficultySettings
+  m_EditorClassIdentifier: Assembly-CSharp::RogueLiteDemo.DifficultySettings
+  zoneWeight: 0.12
+  roomWeight: 0.05
+  timeWeight: 0.004
+  maxHealthMultiplier: 2.8
+  maxDamageMultiplier: 2.2
+  maxSpeedMultiplier: 1.35
+  maxExtraEnemies: 2
+  baseEliteChance: 0.04
+  eliteChancePerZone: 0.03
+  eliteChancePerRoom: 0.02
+  maxEliteChance: 0.35
+  eliteHealthMultiplier: 1.65
+  eliteDamageMultiplier: 1.3
+  eliteCoinMultiplier: 2
+  timeCapSeconds: 900

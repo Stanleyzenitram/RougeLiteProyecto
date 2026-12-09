@@ -15,7 +15,8 @@ namespace RogueLiteDemo
         EnemyDeath,
         Spawn,
         Heal,
-        Wave
+        Wave,
+        Coin
     }
 
     /// <summary>
@@ -74,9 +75,14 @@ namespace RogueLiteDemo
 
         public bool ToggleMute()
         {
-            muted = !muted;
-            AudioListener.volume = muted ? 0f : 1f;
+            SetMuted(!muted);
             return muted;
+        }
+
+        public void SetMuted(bool value)
+        {
+            muted = value;
+            AudioListener.volume = muted ? 0f : 1f;
         }
 
         public bool Muted => muted;
@@ -233,6 +239,17 @@ namespace RogueLiteDemo
                     float tone = Mathf.Sin(2f * Mathf.PI * 392f * t) * 0.5f +
                                  Mathf.Sin(2f * Mathf.PI * 587.33f * t) * 0.35f;
                     return tone * env * 0.6f;
+                });
+            }
+
+            // Coin pickup -------------------------------------------------------
+            {
+                clips[Sfx.Coin] = MakeClip("Coin", 0.28f, t =>
+                {
+                    float env = Mathf.Exp(-t * 16f) * Mathf.Clamp01(t / 0.008f);
+                    float high = Mathf.Sin(2f * Mathf.PI * 1318.5f * t);
+                    float low = Mathf.Sin(2f * Mathf.PI * 987.77f * t) * 0.6f;
+                    return (high + low) * env * 0.55f;
                 });
             }
         }

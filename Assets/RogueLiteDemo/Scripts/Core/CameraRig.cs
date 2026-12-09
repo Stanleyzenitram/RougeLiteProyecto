@@ -12,11 +12,11 @@ namespace RogueLiteDemo
         public Camera Cam { get; private set; }
 
         private PlayerController player;
-        private Vector3 baseOffset = new Vector3(0f, 11.6f, -10.8f);
-        private Vector3 lookOffset = new Vector3(0f, 1.2f, 0.9f);
+        private Vector3 baseOffset = new Vector3(0f, 17.5f, -16.5f);
+        private Vector3 lookOffset = new Vector3(0f, 1.5f, 1.2f);
         private Vector3 smoothVelocity;
-        private float baseFov = 38f;
-        private float currentFov = 38f;
+        private float baseFov = 40f;
+        private float currentFov = 40f;
         private float fovPunch;
         private float trauma;
         private float seed;
@@ -25,6 +25,7 @@ namespace RogueLiteDemo
 
         public Vector3 MoveForward => Vector3.forward;
         public Vector3 MoveRight => Vector3.right;
+        public bool ScreenShakeEnabled { get; set; } = true;
 
         public static CameraRig Create(Transform parent)
         {
@@ -35,9 +36,9 @@ namespace RogueLiteDemo
             Camera camera = go.AddComponent<Camera>();
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color(0.012f, 0.017f, 0.03f, 1f);
-            camera.fieldOfView = 38f;
+            camera.fieldOfView = 40f;
             camera.nearClipPlane = 0.1f;
-            camera.farClipPlane = 120f;
+            camera.farClipPlane = 240f;
             camera.allowHDR = true;
             camera.allowMSAA = true;
 
@@ -76,6 +77,9 @@ namespace RogueLiteDemo
 
         public void AddTrauma(float amount)
         {
+            if (!ScreenShakeEnabled)
+                return;
+
             trauma = Mathf.Clamp01(trauma + amount);
         }
 

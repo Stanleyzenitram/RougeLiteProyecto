@@ -8,17 +8,20 @@ namespace RogueLiteDemo
     /// </summary>
     public class PlayerController : MonoBehaviour
     {
-        public const int MaxDashCharges = 2;
+        public const int BaseDashCharges = 2;
         public const float PowerCooldownMax = 7f;
 
-        private const float MaxSpeed = 6.6f;
+        private const float MaxSpeed = 7.2f;
         private const float Acceleration = 62f;
         private const float Deceleration = 52f;
         private const float DashSpeed = 24f;
         private const float DashDuration = 0.16f;
         private const float DashRechargeInterval = 1.15f;
 
-        private static readonly float[] AttackDurations = { 0.32f, 0.32f, 0.5f };
+        private static float MoveSpeed => MaxSpeed * PlayerStats.MoveSpeedMultiplier;
+        private static float DashRecharge => DashRechargeInterval * PlayerStats.DashRechargeMultiplier;
+
+        private static readonly float[] BaseAttackDurations = { 0.32f, 0.32f, 0.5f };
         private static readonly float[] AttackHitMoments = { 0.42f, 0.42f, 0.56f };
         private static readonly float[] AttackDamage = { 17f, 17f, 30f };
         private static readonly float[] AttackRadius = { 2.9f, 2.9f, 3.5f };
@@ -37,8 +40,9 @@ namespace RogueLiteDemo
         public PlayerVisuals Visuals { get; private set; }
 
         public Vector3 PlanarVelocity => new Vector3(velocity.x, 0f, velocity.z);
-        public int DashCharges { get; private set; } = MaxDashCharges;
-        public float DashRecharge01 => DashCharges >= MaxDashCharges ? 1f : Mathf.Clamp01(dashRechargeTimer / DashRechargeInterval);
+        public int DashCharges { get; private set; }
+        public int MaxDashCharges => PlayerStats.MaxDashCharges;
+        public float DashRecharge01 => DashCharges >= MaxDashCharges ? 1f : Mathf.Clamp01(dashRechargeTimer / DashRecharge);
         public float PowerCooldown { get; private set; }
         public bool IsDashing => dashTimer > 0f;
         public bool IsAttacking => attackTime > 0f;
@@ -46,8 +50,11 @@ namespace RogueLiteDemo
         public bool IsDead { get; private set; }
         public bool IsInvulnerable => dashTimer > 0f || invulnTimer > 0f;
         public int ComboIndex { get; private set; }
-        public float AttackProgress => attackTime <= 0f ? 0f : Mathf.Clamp01(attackTime / AttackDurations[Mathf.Clamp(ComboIndex, 0, 2)]);
+        public float AttackProgress => attackTime <= 0f ? 0f : Mathf.Clamp01(attackTime / AttackDuration(Mathf.Clamp(ComboIndex, 0, 2)));
         public float PowerCastProgress => powerCastTimer <= 0f ? 0f : Mathf.Clamp01(powerCastTimer / PowerCastDuration);
+
+        private static float AttackDuration(int index) =>
+            BaseAttackDurations[Mathf.Clamp(index, 0, 2)] / Mathf.Max(0.2f, PlayerStats.AttackSpeedMultiplier);
 
         private Vector3 velocity;
         private Vector3 dashDirection;
@@ -69,7 +76,8 @@ namespace RogueLiteDemo
             CameraRig = rig;
 
             Health = gameObject.AddComponent<Health>();
-            Health.Setup(100f);
+            Health.Setup(PlayerStats.MaxHealth);
+            DashCharges = MaxDashCharges;
 
             Visuals = PlayerVisuals.Build(transform, owner.Mat);
             Visuals.Bind(this);
@@ -86,10 +94,10 @@ namespace RogueLiteDemo
             powerCooldownTick(dt);
             invulnTimer = Mathf.Max(0f, invulnTimer - dt);
 
-            if (IsDead || Game.IsGameOver)
+            if (IsDead || Game.IsGameOver || Game.IsMenuPhase)
             {
                 velocity = Vector3.MoveTowards(velocity, Vector3.zero, Deceleration * dt);
-                transform.position = ClampToArena(transform.position + velocity * dt);
+                transform.position = ClampPosition(transform.position + velocity * dt);
                 return;
             }
 
@@ -100,6 +108,7 @@ namespace RogueLiteDemo
                 attackBuffer -= dt;
 
             UpdateDashRecharge(dt);
+            Regenerate(dt);
 
             if (input.DashPressed && CanDash())
                 BeginDash(input.Move);
@@ -126,7 +135,7 @@ namespace RogueLiteDemo
                 if (IsAttacking) control = 0.26f;
                 if (IsPowerCasting) control = 0.08f;
 
-                Vector3 targetVelocity = wish * (MaxSpeed * control);
+                Vector3 targetVelocity = wish * (MoveSpeed * control);
                 float rate = wish.sqrMagnitude > 0.001f ? Acceleration : Deceleration;
                 velocity = Vector3.MoveTowards(velocity, targetVelocity, rate * dt);
 
@@ -148,24 +157,32 @@ namespace RogueLiteDemo
             {
                 if (wish.sqrMagnitude > 0.001f)
                     FaceDirection(wish, 950f * dt);
-                else if (Game.Enemy != null)
+                else
                 {
-                    // Light auto-facing so swings connect without mouse aiming.
-                    Vector3 toEnemy = Game.Enemy.transform.position - transform.position;
-                    toEnemy.y = 0f;
-                    if (toEnemy.sqrMagnitude < 16f)
-                        FaceDirection(toEnemy, 320f * dt);
+                    Transform target = Game.ActiveTarget;
+                    if (target != null)
+                    {
+                        // Light auto-facing so swings connect without mouse aiming.
+                        Vector3 toEnemy = target.position - transform.position;
+                        toEnemy.y = 0f;
+                        if (toEnemy.sqrMagnitude < 25f)
+                            FaceDirection(toEnemy, 320f * dt);
+                    }
                 }
             }
-            else if (IsPowerCasting && Game.Enemy != null)
+            else if (IsPowerCasting)
             {
-                Vector3 toEnemy = Game.Enemy.transform.position - transform.position;
-                toEnemy.y = 0f;
-                if (toEnemy.sqrMagnitude > 0.01f)
-                    FaceDirection(toEnemy, 700f * dt);
+                Transform target = Game.ActiveTarget;
+                if (target != null)
+                {
+                    Vector3 toEnemy = target.position - transform.position;
+                    toEnemy.y = 0f;
+                    if (toEnemy.sqrMagnitude > 0.01f)
+                        FaceDirection(toEnemy, 700f * dt);
+                }
             }
 
-            transform.position = ClampToArena(transform.position);
+            transform.position = ClampPosition(transform.position);
         }
 
         private void powerCooldownTick(float dt)
@@ -182,13 +199,23 @@ namespace RogueLiteDemo
             }
 
             dashRechargeTimer += dt;
-            if (dashRechargeTimer >= DashRechargeInterval)
+            if (dashRechargeTimer >= DashRecharge)
             {
-                dashRechargeTimer -= DashRechargeInterval;
+                dashRechargeTimer -= DashRecharge;
                 DashCharges = Mathf.Min(MaxDashCharges, DashCharges + 1);
                 if (DashCharges >= MaxDashCharges)
                     dashRechargeTimer = 0f;
             }
+        }
+
+        private void Regenerate(float dt)
+        {
+            if (IsDead || Health == null || Health.IsDead)
+                return;
+
+            float regen = PlayerStats.RegenPerSecond;
+            if (regen > 0f)
+                Health.Heal(regen * dt);
         }
 
         private bool CanDash()
@@ -217,7 +244,7 @@ namespace RogueLiteDemo
             ComboIndex = 0;
             attackBuffer = 0f;
             attackLungeSpeed = 0f;
-            velocity = dashDirection * (MaxSpeed * 0.6f);
+            velocity = dashDirection * (MoveSpeed * 0.6f);
 
             Game.Audio.Play(Sfx.Dash, 0.55f);
             Game.CameraRig.AddTrauma(0.1f);
@@ -243,7 +270,7 @@ namespace RogueLiteDemo
             if (dashTimer <= 0f)
             {
                 dashTimer = 0f;
-                velocity = dashDirection * MaxSpeed;
+                velocity = dashDirection * MoveSpeed;
                 GameFx.DashEnd(transform.position, dashDirection);
             }
         }
@@ -282,7 +309,7 @@ namespace RogueLiteDemo
                 return;
 
             attackTime += dt;
-            float duration = AttackDurations[ComboIndex];
+            float duration = AttackDuration(ComboIndex);
             float progress = attackTime / duration;
 
             if (!attackHitDone && progress >= AttackHitMoments[ComboIndex])
@@ -304,17 +331,21 @@ namespace RogueLiteDemo
             bool heavy = combo == 2;
             float radius = AttackRadius[combo] + 0.55f;
             float halfAngle = AttackAngle[combo] * 0.5f;
-            float damage = AttackDamage[combo];
+            float damage = AttackDamage[combo] * PlayerStats.DamageMultiplier;
+            damage = PlayerStats.RollDamage(damage, out bool critical);
+            bool heavyHit = heavy || critical;
 
             Vector3 origin = transform.position + Vector3.up * 0.85f;
             GameFx.Slash(transform.position, transform.rotation,
-                heavy ? UIFactory.Hex("#FFD45C") : UIFactory.Hex("#8CEBFF"), radius, heavy ? 0.26f : 0.2f);
+                heavyHit ? UIFactory.Hex("#FFD45C") : UIFactory.Hex("#8CEBFF"), radius,
+                heavyHit ? 0.26f : 0.2f);
 
-            EnemyController enemy = Game.Enemy;
-            if (enemy == null || enemy.Health == null || enemy.Health.IsDead)
+            Health targetHealth = Game.ActiveEnemyHealth;
+            Transform target = Game.ActiveTarget;
+            if (target == null || targetHealth == null || targetHealth.IsDead)
                 return;
 
-            Vector3 toEnemy = enemy.transform.position - transform.position;
+            Vector3 toEnemy = target.position - transform.position;
             toEnemy.y = 0f;
             float distance = toEnemy.magnitude;
             if (distance > radius)
@@ -323,20 +354,24 @@ namespace RogueLiteDemo
             if (distance > 0.01f && Vector3.Angle(transform.forward, toEnemy) > halfAngle)
                 return;
 
-            Vector3 hitPoint = enemy.transform.position + Vector3.up * 1.15f;
+            bool boss = Game.ActiveEnemyIsBoss;
+            Vector3 hitPoint = target.position + Vector3.up * (boss ? 1.9f : 1.15f);
             Vector3 knock = distance > 0.01f ? toEnemy / distance : transform.forward;
-            float knockForce = heavy ? 9f : 5.5f;
+            float knockForce = heavyHit ? 9f : 5.5f;
 
-            enemy.TakeDamage(damage, hitPoint, knock, knockForce, heavy ? 0.42f : 0.16f, heavy);
+            Game.DamageActiveEnemy(damage, hitPoint, knock, knockForce, heavyHit ? 0.42f : 0.16f, heavyHit);
 
-            GameFx.HitSpark(hitPoint, heavy ? UIFactory.Hex("#FFD45C") : UIFactory.Hex("#A9F1FF"), heavy);
-            Game.Hud.ShowDamage(hitPoint, damage, heavy);
-            Game.HitStop(heavy ? 0.075f : 0.045f, 0.02f);
-            Game.CameraRig.AddTrauma(heavy ? 0.34f : 0.16f);
-            if (heavy)
+            if (PlayerStats.Lifesteal > 0f && !IsDead)
+                Health.Heal(Mathf.Max(0f, damage * PlayerStats.Lifesteal));
+
+            GameFx.HitSpark(hitPoint, heavyHit ? UIFactory.Hex("#FFD45C") : UIFactory.Hex("#A9F1FF"), heavyHit);
+            Game.Hud.ShowDamage(hitPoint, damage, heavyHit);
+            Game.HitStop(heavyHit ? 0.075f : 0.045f, 0.02f);
+            Game.CameraRig.AddTrauma(heavyHit ? 0.34f : 0.16f);
+            if (heavyHit)
                 Game.CameraRig.PunchFov(2.6f);
-            Game.Audio.Play(heavy ? Sfx.HeavyHit : Sfx.Hit, heavy ? 0.8f : 0.55f);
-            GameFx.CameraFlash(heavy ? 0.12f : 0.05f, heavy ? UIFactory.Hex("#FFE6B0") : Color.white);
+            Game.Audio.Play(heavyHit ? Sfx.HeavyHit : Sfx.Hit, heavyHit ? 0.8f : 0.55f);
+            GameFx.CameraFlash(heavyHit ? 0.12f : 0.05f, heavyHit ? UIFactory.Hex("#FFE6B0") : Color.white);
         }
 
         private bool CanPower()
@@ -376,24 +411,14 @@ namespace RogueLiteDemo
         private void FirePower()
         {
             Vector3 center = transform.position;
-            GameFx.LightningNova(center, PowerRadius);
-            GameFx.Ring(center, 0.6f, PowerRadius, UIFactory.Hex("#FFD45C"), 0.6f, 0.18f);
-            GameFx.Ring(center, 0.3f, PowerRadius * 0.65f, Color.white, 0.35f, 0.1f);
+            float radius = PowerRadius * PlayerStats.PowerRadiusMultiplier;
+            GameFx.LightningNova(center, radius);
+            GameFx.Ring(center, 0.6f, radius, UIFactory.Hex("#FFD45C"), 0.6f, 0.18f);
+            GameFx.Ring(center, 0.3f, radius * 0.65f, Color.white, 0.35f, 0.1f);
 
-            EnemyController enemy = Game.Enemy;
-            if (enemy != null && enemy.Health != null && !enemy.Health.IsDead)
-            {
-                float distance = Vector3.Distance(center, enemy.transform.position);
-                if (distance <= PowerRadius + 0.6f)
-                {
-                    Vector3 knock = (enemy.transform.position - center).normalized;
-                    if (knock.sqrMagnitude < 0.01f)
-                        knock = transform.forward;
-                    enemy.TakeDamage(PowerDamage, enemy.transform.position + Vector3.up * 1.2f,
-                        knock, 12f, PowerStun, true);
-                    Game.Hud.ShowDamage(enemy.transform.position + Vector3.up * 1.3f, PowerDamage, true);
-                }
-            }
+            float damage = PowerDamage * PlayerStats.DamageMultiplier * PlayerStats.SpecialDamageMultiplier;
+            damage = PlayerStats.RollDamage(damage, out bool critical);
+            Game.DamageArea(center, radius + 0.8f, damage, 12f, PowerStun, true, critical);
 
             Game.Audio.Play(Sfx.Power, 0.95f);
             Game.Audio.Play(Sfx.HeavyHit, 0.8f, 0.02f);
@@ -410,7 +435,8 @@ namespace RogueLiteDemo
             if (IsDead || IsInvulnerable || Game == null || Game.IsGameOver)
                 return;
 
-            Health.Damage(amount);
+            float reduced = PlayerStats.ApplyDefense(amount);
+            Health.Damage(reduced);
             invulnTimer = 0.72f;
 
             Vector3 away = transform.position - sourcePosition;
@@ -426,7 +452,7 @@ namespace RogueLiteDemo
 
             Visuals.Flash();
             Game.Hud.FlashDamage(0.9f);
-            Game.Hud.ShowDamage(transform.position + Vector3.up * 2.1f, amount, false, true);
+            Game.Hud.ShowDamage(transform.position + Vector3.up * 2.1f, reduced, false, true);
             Game.HitStop(0.07f, 0.03f);
             Game.CameraRig.AddTrauma(0.42f);
             Game.Audio.Play(Sfx.Hurt, 0.85f);
@@ -446,10 +472,18 @@ namespace RogueLiteDemo
             Game.Audio.Play(Sfx.Heal, 0.6f, 0.02f);
         }
 
+        public void HealPercent(float percent)
+        {
+            if (Health == null)
+                return;
+
+            Heal(Health.Max * Mathf.Clamp01(percent));
+        }
+
         public void ResetForRun(Vector3 position)
         {
             IsDead = false;
-            Health.Setup(100f);
+            Health.Setup(PlayerStats.MaxHealth);
 
             transform.position = position;
             transform.rotation = Quaternion.LookRotation(Vector3.forward, Vector3.up);
@@ -470,7 +504,6 @@ namespace RogueLiteDemo
             ComboIndex = 0;
             DashCharges = MaxDashCharges;
             PowerCooldown = 0f;
-
             if (Visuals != null)
                 Visuals.ResetVisual();
         }
@@ -495,6 +528,25 @@ namespace RogueLiteDemo
 
             Quaternion target = Quaternion.LookRotation(direction.normalized, Vector3.up);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, target, speed);
+        }
+
+        public void Teleport(Vector3 position)
+        {
+            transform.position = position;
+            velocity = Vector3.zero;
+            knockVelocity = Vector3.zero;
+            dashTimer = 0f;
+            dashRechargeTimer = 0f;
+            attackTime = 0f;
+            attackBuffer = 0f;
+            attackLungeSpeed = 0f;
+            powerCastTimer = 0f;
+            ComboIndex = 0;
+        }
+
+        private Vector3 ClampPosition(Vector3 position)
+        {
+            return Game != null ? Game.ClampPlayerPosition(position) : ClampToArena(position);
         }
 
         private static Vector3 ClampToArena(Vector3 position)
