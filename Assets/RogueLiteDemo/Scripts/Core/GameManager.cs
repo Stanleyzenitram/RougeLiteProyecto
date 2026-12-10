@@ -1139,6 +1139,33 @@ namespace RogueLiteDemo
                 target.TakeDamage(damage, hitPoint, knock, knockForce, stun, heavy);
         }
 
+        public bool StrikeSwordArc(Vector3 center, Vector3 forward, float radius, float halfAngle,
+            float damage, bool heavy)
+        {
+            bool hit = false;
+            void Strike(Health health, EnemyController enemy, BossController boss)
+            {
+                if (health == null || health.IsDead) return;
+                Vector3 offset = health.transform.position - center;
+                offset.y = 0f;
+                if (offset.sqrMagnitude > radius * radius ||
+                    (offset.sqrMagnitude > 1.44f && Vector3.Angle(forward, offset) > halfAngle)) return;
+                Vector3 point = health.transform.position + Vector3.up * (boss != null ? 1.9f : 1.15f);
+                Vector3 knock = offset.sqrMagnitude > 0.001f ? offset.normalized : forward;
+                float force = heavy ? 9f : 5.5f;
+                float stun = heavy ? 0.42f : 0.16f;
+                if (boss != null) boss.TakeDamage(damage, point, knock, force, stun, heavy);
+                else enemy.TakeDamage(damage, point, knock, force, stun, heavy);
+                GameFx.HitSpark(point, UIFactory.Hex(heavy ? "#FFD45C" : "#A9F1FF"), heavy);
+                Hud.ShowDamage(point, damage, heavy);
+                hit = true;
+            }
+            foreach (var enemy in enemies.ToArray())
+                if (enemy != null) Strike(enemy.Health, enemy, null);
+            if (Boss != null) Strike(Boss.Health, null, Boss);
+            return hit;
+        }
+
         public void DamageArea(Vector3 center, float radius, float damage, float knockForce,
             float stun, bool heavy, bool critical)
         {

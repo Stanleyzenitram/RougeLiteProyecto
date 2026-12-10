@@ -24,8 +24,8 @@ namespace RogueLiteDemo
         private static readonly float[] BaseAttackDurations = { 0.32f, 0.32f, 0.5f };
         private static readonly float[] AttackHitMoments = { 0.42f, 0.42f, 0.56f };
         private static readonly float[] AttackDamage = { 17f, 17f, 30f };
-        private static readonly float[] AttackRadius = { 2.9f, 2.9f, 3.5f };
-        private static readonly float[] AttackAngle = { 62f, 62f, 82f };
+        [SerializeField, Min(1f)] private float alcanceEspada = 5.2f;
+        [SerializeField, Range(10f, 360f)] private float arcoEspada = 150f;
         private static readonly float[] AttackLunge = { 15f, 15f, 10f };
 
         private const float PowerCastDuration = 0.36f;
@@ -329,8 +329,8 @@ namespace RogueLiteDemo
         {
             int combo = ComboIndex;
             bool heavy = combo == 2;
-            float radius = AttackRadius[combo] + 0.55f;
-            float halfAngle = AttackAngle[combo] * 0.5f;
+            float radius = alcanceEspada + (heavy ? 0.9f : 0f);
+            float halfAngle = Mathf.Min(180f, (arcoEspada + (heavy ? 40f : 0f)) * 0.5f);
             float damage = AttackDamage[combo] * PlayerStats.DamageMultiplier;
             damage = PlayerStats.RollDamage(damage, out bool critical);
             bool heavyHit = heavy || critical;
@@ -340,32 +340,13 @@ namespace RogueLiteDemo
                 heavyHit ? UIFactory.Hex("#FFD45C") : UIFactory.Hex("#8CEBFF"), radius,
                 heavyHit ? 0.26f : 0.2f);
 
-            Health targetHealth = Game.ActiveEnemyHealth;
-            Transform target = Game.ActiveTarget;
-            if (target == null || targetHealth == null || targetHealth.IsDead)
+            if (!Game.StrikeSwordArc(transform.position, transform.forward, radius, halfAngle,
+                    damage, heavyHit))
                 return;
-
-            Vector3 toEnemy = target.position - transform.position;
-            toEnemy.y = 0f;
-            float distance = toEnemy.magnitude;
-            if (distance > radius)
-                return;
-
-            if (distance > 0.01f && Vector3.Angle(transform.forward, toEnemy) > halfAngle)
-                return;
-
-            bool boss = Game.ActiveEnemyIsBoss;
-            Vector3 hitPoint = target.position + Vector3.up * (boss ? 1.9f : 1.15f);
-            Vector3 knock = distance > 0.01f ? toEnemy / distance : transform.forward;
-            float knockForce = heavyHit ? 9f : 5.5f;
-
-            Game.DamageActiveEnemy(damage, hitPoint, knock, knockForce, heavyHit ? 0.42f : 0.16f, heavyHit);
 
             if (PlayerStats.Lifesteal > 0f && !IsDead)
                 Health.Heal(Mathf.Max(0f, damage * PlayerStats.Lifesteal));
 
-            GameFx.HitSpark(hitPoint, heavyHit ? UIFactory.Hex("#FFD45C") : UIFactory.Hex("#A9F1FF"), heavyHit);
-            Game.Hud.ShowDamage(hitPoint, damage, heavyHit);
             Game.HitStop(heavyHit ? 0.075f : 0.045f, 0.02f);
             Game.CameraRig.AddTrauma(heavyHit ? 0.34f : 0.16f);
             if (heavyHit)

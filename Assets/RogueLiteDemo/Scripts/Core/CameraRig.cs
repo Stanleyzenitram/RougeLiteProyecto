@@ -12,8 +12,9 @@ namespace RogueLiteDemo
         public Camera Cam { get; private set; }
 
         private PlayerController player;
-        private Vector3 baseOffset = new Vector3(0f, 17.5f, -16.5f);
-        private Vector3 lookOffset = new Vector3(0f, 1.5f, 1.2f);
+        [SerializeField] private Vector3 baseOffset = new Vector3(0f, 17.5f, -16.5f);
+        [SerializeField] private Vector3 lookOffset = new Vector3(0f, 1.5f, 1.2f);
+        private Vector3 followPosition;
         private Vector3 smoothVelocity;
         private float baseFov = 40f;
         private float currentFov = 40f;
@@ -65,7 +66,10 @@ namespace RogueLiteDemo
                 return;
 
             Vector3 focus = player.transform.position + lookOffset;
-            transform.position = focus + baseOffset;
+            followPosition = player.transform.position + baseOffset;
+            smoothVelocity = Vector3.zero;
+            trauma = 0f;
+            transform.position = followPosition;
             transform.rotation = Quaternion.LookRotation(focus - transform.position, Vector3.up);
 
             if (Cam != null)
@@ -98,21 +102,18 @@ namespace RogueLiteDemo
             if (player == null)
                 return;
 
-            Vector3 lead = Vector3.ClampMagnitude(player.PlanarVelocity * 0.2f, 1.5f);
-            Vector3 focus = player.transform.position + lookOffset + lead * 0.55f;
-            Vector3 desired = player.transform.position + baseOffset + lead;
+            Vector3 desired = player.transform.position + baseOffset;
+            followPosition = Vector3.SmoothDamp(followPosition, desired, ref smoothVelocity, 0.1f);
 
-            transform.position = Vector3.SmoothDamp(transform.position, desired, ref smoothVelocity, 0.13f);
-
-            float shake = trauma * trauma;
+            float shake = ScreenShakeEnabled ? trauma * trauma : 0f;
             float time = Time.unscaledTime * 32f;
             Vector3 shakeOffset = new Vector3(
                 Mathf.PerlinNoise(time, seed) - 0.5f,
                 Mathf.PerlinNoise(time, seed + 13.1f) - 0.5f,
                 0f) * (shake * 0.85f);
 
-            Vector3 lookTarget = focus + shakeOffset * 0.6f;
-            Quaternion look = Quaternion.LookRotation(lookTarget - transform.position, Vector3.up);
+            transform.position = followPosition + shakeOffset;
+            Quaternion look = Quaternion.LookRotation(lookOffset - baseOffset, Vector3.up);
             float roll = (Mathf.PerlinNoise(time * 0.8f, seed + 31.7f) - 0.5f) * shake * 3.4f;
             transform.rotation = look * Quaternion.Euler(0f, 0f, roll);
 
