@@ -122,7 +122,7 @@ namespace RogueLiteDemo
                     if (game != null && game.Phase == RunPhase.SafeRoom && game.Menu.IsSafeRoomOpen)
                     {
                         ValidateSafeRoom(game);
-                        ClickVisible(game.Menu, "Profesores [8]");
+                        ClickVisible(game.Menu, "Profesores");
                         BeginStep(14);
                     }
                     else if (StepElapsed > 8.0)
@@ -135,19 +135,19 @@ namespace RogueLiteDemo
 
                 case 14:
                     if (StepElapsed < 0.15) break;
-                    ClickVisible(game.Menu, "Volver a la sala segura [Esc]");
+                    ClickVisible(game.Menu, "Volver a la sala segura");
                     BeginStep(15);
                     break;
 
                 case 15:
                     if (StepElapsed < 0.15) break;
-                    ClickVisible(game.Menu, "Configuración [9]");
+                    ClickVisible(game.Menu, "Configuración");
                     BeginStep(16);
                     break;
 
                 case 16:
                     if (StepElapsed < 0.15) break;
-                    ClickVisible(game.Menu, "Volver [Esc]");
+                    ClickVisible(game.Menu, "Volver");
                     if (!game.Menu.IsSafeRoomOpen)
                         Record("Configuración no devolvió al jugador a la sala segura");
                     BeginStep(1);
@@ -361,6 +361,15 @@ namespace RogueLiteDemo
                         tourKilledBossZone != game.ZoneIndex)
                     {
                         tourKilledBossZone = game.ZoneIndex;
+                        if (game.Boss.Zone.WaitForPreviousSummons)
+                        {
+                            if (game.CanSummonMinions) game.SpawnBossMinions(2);
+                            int before = game.GetComponentsInChildren<EnemyController>().Length;
+                            game.SpawnBossMinions(2);
+                            if (before == 0 || game.CanSummonMinions ||
+                                game.GetComponentsInChildren<EnemyController>().Length != before)
+                                Record("Iván acumuló invocaciones durante el encuentro");
+                        }
                         KillBoss();
                     }
                     break;
@@ -613,6 +622,17 @@ namespace RogueLiteDemo
             if (game.CurrentZone == null || game.CurrentZone.Abilities == null ||
                 game.CurrentZone.Abilities.Length < 1)
                 Record("Boss zone has no configured abilities");
+
+            if (game.CurrentZone != null && game.CurrentZone.BossName == "GIOBERTY")
+            {
+                BossAbility[] abilities = game.CurrentZone.Abilities;
+                if (Array.IndexOf(abilities, BossAbility.PacketStorm) < 0 ||
+                    Array.IndexOf(abilities, BossAbility.LagSpike) < 0)
+                    Record("Gioberty no usa ataques temáticos de redes");
+            }
+
+            if (game.ObstacleCount < 5)
+                Record($"Los props del mapa no registraron colisiones ({game.ObstacleCount})");
         }
 
         private static void KillBoss()

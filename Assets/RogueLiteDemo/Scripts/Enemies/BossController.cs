@@ -185,7 +185,7 @@ namespace RogueLiteDemo
             currentVelocity *= 0.15f;
             Game.Audio.Play(Sfx.Spawn, 0.4f, 0.02f);
 
-            Game.Hud.ShowToast(ZoneDefinition.AbilityName(CurrentAbility), 1.2f, Zone.Accent);
+            Game.Hud.ShowToast(Zone.AbilityLabel(CurrentAbility), 1.2f, Zone.Accent);
             attackAnnounced = true;
         }
 
@@ -195,9 +195,14 @@ namespace RogueLiteDemo
             if (abilities == null || abilities.Length == 0)
                 return BossAbility.CodeBarrage;
 
-            BossAbility ability = abilities[abilityIndex % abilities.Length];
-            abilityIndex++;
-            return ability;
+            for (int i = 0; i < abilities.Length; i++)
+            {
+                BossAbility ability = abilities[abilityIndex];
+                abilityIndex = (abilityIndex + 1) % abilities.Length;
+                if (ability != BossAbility.SummonMinions || Game.CanSummonMinions)
+                    return ability;
+            }
+            return BossAbility.CodeBarrage;
         }
 
         private void TickWindup(float dt)
@@ -255,6 +260,32 @@ namespace RogueLiteDemo
                     break;
                 }
 
+                case BossAbility.PacketStorm:
+                {
+                    SetState(BossState.Cast, Phase >= 2 ? 2.1f : 1.6f);
+                    StartCoroutine(PacketStormRoutine());
+                    Game.Audio.Play(Sfx.Dash, 0.5f, 0.02f);
+                    break;
+                }
+
+                case BossAbility.LagSpike:
+                {
+                    SetState(BossState.Cast, 1.2f);
+                    int count = Phase >= 2 ? 6 : 4;
+                    Vector3 anchor = player.transform.position;
+                    for (int i = 0; i < count; i++)
+                    {
+                        float angle = Random.Range(0f, Mathf.PI * 2f);
+                        float distance = i == 0 ? 0f : Random.Range(2.2f, 7f);
+                        Vector3 point = anchor + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance;
+                        BossZone.Spawn(point, Random.Range(2f, 3f), Random.Range(1f, 1.5f),
+                            damage * 0.62f, Zone.Accent);
+                    }
+
+                    Game.Audio.Play(Sfx.Dash, 0.6f, 0.02f);
+                    break;
+                }
+
                 default:
                 {
                     SetState(BossState.Cast, 1.45f);
@@ -272,6 +303,30 @@ namespace RogueLiteDemo
                 yield break;
 
             Shockwave.Spawn(transform.position, 11f, 13f, damage * 0.7f, Zone.Accent);
+        }
+
+        private IEnumerator PacketStormRoutine()
+        {
+            int waves = Phase >= 2 ? 3 : 2;
+            const int packets = 12;
+            for (int wave = 0; wave < waves; wave++)
+            {
+                if (State != BossState.Cast || player == null || player.IsDead || Game.IsGameOver)
+                    yield break;
+
+                float offset = wave * (180f / packets);
+                for (int i = 0; i < packets; i++)
+                {
+                    float angle = offset + i * (360f / packets);
+                    Vector3 direction = Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
+                    Vector3 origin = transform.position + Vector3.up * 1.15f + direction * 1.1f;
+                    BossProjectile.Spawn(origin, direction, 8.5f, damage * 0.42f, Zone.Accent);
+                }
+
+                GameFx.Ring(transform.position, 0.4f, 2.4f, Zone.Accent, 0.28f, 0.14f);
+                Game.Audio.Play(Sfx.Slash, 0.3f, 0.02f);
+                yield return new WaitForSeconds(wave == waves - 1 ? 0.35f : 0.5f);
+            }
         }
 
         private IEnumerator BarrageRoutine()

@@ -17,6 +17,8 @@ namespace RogueLiteDemo
         public void Rebuild(MaterialLibrary mat, ZoneDefinition zone, int seed)
         {
             Clear();
+            if (GameManager.Instance != null)
+                GameManager.Instance.ClearZoneObstacles();
 
             if (mat == null || zone == null)
                 return;
@@ -60,7 +62,7 @@ namespace RogueLiteDemo
             {
                 float angle = SlotAngle(i, count, random, 0.09f);
                 float radius = DistrictRadius(i, random);
-                Transform shelf = Slot("Shelf" + i, angle, radius);
+                Transform shelf = Slot("Shelf" + i, angle, radius, 0.95f);
                 float height = Range(random, 2.4f, 3.8f);
 
                 Geo.Primitive("Frame", shelf, PrimitiveType.Cube, mat.StoneDark,
@@ -99,7 +101,7 @@ namespace RogueLiteDemo
             {
                 float angle = SlotAngle(i, count, random, 0.07f);
                 float radius = DistrictRadius(i, random);
-                Transform rack = Slot("ServerRack" + i, angle, radius);
+                Transform rack = Slot("ServerRack" + i, angle, radius, 0.98f);
                 float height = Range(random, 2.6f, 3.6f);
 
                 Geo.Primitive("Cabinet", rack, PrimitiveType.Cube, mat.StoneDark,
@@ -136,7 +138,7 @@ namespace RogueLiteDemo
             {
                 float angle = SlotAngle(i, count, random, 0.06f);
                 float radius = DistrictRadius(i, random);
-                Transform desk = Slot("Desk" + i, angle, radius);
+                Transform desk = Slot("Desk" + i, angle, radius, 1.2f);
                 float yaw = Range(random, -18f, 18f);
 
                 Geo.Primitive("Top", desk, PrimitiveType.Cube, mat.Stone,
@@ -174,7 +176,7 @@ namespace RogueLiteDemo
             {
                 float angle = SlotAngle(i, count, random, 0.08f);
                 float radius = DistrictRadius(i, random);
-                Transform totem = Slot("DataTotem" + i, angle, radius);
+                Transform totem = Slot("DataTotem" + i, angle, radius, 0.78f);
                 float height = Range(random, 2.2f, 3.6f);
 
                 Geo.Primitive("Column", totem, PrimitiveType.Cylinder, mat.StoneDark,
@@ -203,7 +205,7 @@ namespace RogueLiteDemo
             {
                 float angle = SlotAngle(i, count, random, 0.09f);
                 float radius = DistrictRadius(i, random);
-                Transform rig = Slot("PhysicsRig" + i, angle, radius);
+                Transform rig = Slot("PhysicsRig" + i, angle, radius, 1.15f);
 
                 Geo.Primitive("Base", rig, PrimitiveType.Cylinder, mat.StoneDark,
                     new Vector3(0f, 0.12f, 0f), new Vector3(0.85f, 0.12f, 0.85f));
@@ -244,11 +246,23 @@ namespace RogueLiteDemo
 
         // ------------------------------------------------------------- helpers
 
-        private Transform Slot(string name, float angle, float radius)
+        private Transform Slot(string name, float angle, float radius, float footprint)
         {
             Vector3 direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
-            return Geo.Empty(name, root, new Vector3(direction.x * radius, 0f, direction.z * radius),
+            Transform slot = Geo.Empty(name, root,
+                new Vector3(direction.x * radius, 0f, direction.z * radius),
                 new Vector3(0f, -angle * Mathf.Rad2Deg, 0f)).transform;
+
+            if (footprint > 0f)
+            {
+                BoxCollider collider = slot.gameObject.AddComponent<BoxCollider>();
+                collider.center = new Vector3(0f, 1f, 0f);
+                collider.size = new Vector3(footprint * 2f, 2f, footprint * 2f);
+                if (GameManager.Instance != null)
+                    GameManager.Instance.RegisterObstacle(slot.position, footprint);
+            }
+
+            return slot;
         }
 
         private static float SlotAngle(int index, int count, System.Random random, float jitter)

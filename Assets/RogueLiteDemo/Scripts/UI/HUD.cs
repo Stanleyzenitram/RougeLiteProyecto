@@ -274,7 +274,7 @@ namespace RogueLiteDemo
                 "<color=#E7C255>E / CLIC DER</color> Poder\n" +
                 "<color=#9AA0AE>ESC / P</color> Pausa     <color=#9AA0AE>M</color> Sonido     " +
                 "<color=#9AA0AE>R</color> Reiniciar     " +
-                "Sala de mejoras: <color=#E7C255>1-7</color> comprar";
+                "Sala de mejoras: haz clic para comprar";
 
             Text controls = UIFactory.Text(canvas.transform, "Controls", text, 11,
                 new Color(0.64f, 0.67f, 0.74f), TextAnchor.LowerLeft);
@@ -389,15 +389,6 @@ namespace RogueLiteDemo
                 UpgradeType type = (UpgradeType)i;
                 UIFactory.MakeButton(row, () => game.TryBuy(type));
 
-                Image badge = UIFactory.Image(row.transform, "Key", UIFactory.Rounded,
-                    new Color(Gold.r, Gold.g, Gold.b, 0.9f), true);
-                UIFactory.Place(badge.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-                    new Vector2(14f, 0f), new Vector2(30f, 30f));
-
-                Text key = UIFactory.Text(badge.transform, "KeyText", (i + 1).ToString(), 15,
-                    new Color(0.06f, 0.05f, 0.02f), TextAnchor.MiddleCenter, FontStyle.Bold);
-                UIFactory.Stretch(key.rectTransform, 0f, 0f, 0f, 0f);
-
                 shopNames[i] = UIFactory.Text(row.transform, "Name", MetaProgress.Name((UpgradeType)i), 15, Ivory,
                     TextAnchor.MiddleLeft, FontStyle.Bold);
                 UIFactory.Place(shopNames[i].rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
@@ -419,9 +410,9 @@ namespace RogueLiteDemo
                     new Vector2(-22f, -8f), new Vector2(180f, 22f));
             }
 
-            UIFactory.ActionButton(panel, "Volver a la sala segura [Enter]", 0, -245, 400, game.EnterSafeRoom);
+            UIFactory.ActionButton(panel, "Volver a la sala segura", 0, -245, 400, game.EnterSafeRoom);
             shopHintText = UIFactory.Text(panel, "ShopHint",
-                "PULSA 1-7 PARA COMPRAR  ·  R / ENTER PARA SALIR", 11, Muted,
+                "Selecciona una mejora para comprarla.", 11, Muted,
                 TextAnchor.MiddleCenter, FontStyle.Bold);
             UIFactory.Place(shopHintText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(0f, 12f), new Vector2(900f, 18f));
@@ -837,12 +828,6 @@ namespace RogueLiteDemo
             if (shopTitleText != null)
                 shopTitleText.text = victory ? "SALA DE MEJORAS  ·  RECOMPENSA" : "SALA DE MEJORAS";
 
-            if (shopHintText != null)
-            {
-                shopHintText.text = victory
-                    ? "PULSA 1-7 PARA COMPRAR  ·  R / ENTER PARA VOLVER A LA SALA SEGURA"
-                    : "PULSA 1-7 PARA COMPRAR  ·  R / ENTER PARA VOLVER A LA SALA SEGURA";
-            }
 
             RefreshShop();
 

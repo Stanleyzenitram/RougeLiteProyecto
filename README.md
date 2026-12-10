@@ -15,7 +15,8 @@ Los adoquines y árboles se dibujan con sprites sobre el campus
 3D. El arte usado por el juego está en `Assets/RogueLiteDemo/Resources/CampusPixels/`.
 
 Haz clic en las opciones de los menús, las filas de la tienda y las tarjetas
-de recompensa. Los atajos de teclado siguen disponibles.
+de recompensa. Las opciones no muestran números en pantalla; los atajos de
+teclado siguen disponibles como alternativa.
 
 - **Unity:** 6000.6.0f1
 - **Render:** URP 17.6.0
@@ -76,10 +77,10 @@ También se mantienen los accesos **RogueLite ▸ Demo ▸ Create/Open Demo Scen
 | Esquivar (invulnerable) | `Espacio` / `Shift` | Botón Este / LB |
 | Habilidad especial | `E` / Clic derecho | Botón Norte / RT |
 | Pausa | `Esc` / `P` | Start |
-| Comprar mejora permanente (sala segura o tras la carrera) | `1` a `7` | — |
-| Ver profesores (sala segura) | `8` | — |
-| Configuración (sala segura) | `9` | — |
-| Elegir mejora temporal | `1`, `2` o `3` | — |
+| Comprar mejora permanente (atajo; también se puede clicar) | `1` a `7` | — |
+| Ver profesores (atajo; también se puede clicar) | `8` | — |
+| Configuración (atajo; también se puede clicar) | `9` | — |
+| Elegir mejora temporal (atajo; también se puede clicar) | `1`, `2` o `3` | — |
 | Confirmar / iniciar carrera | `Enter` / `Espacio` | Sur |
 | Volver | `Esc` / `Retroceso` | Este |
 | Silenciar audio | `M` | — |
@@ -96,9 +97,9 @@ tiene enfriamiento.
 1. **Menú principal:** Nueva partida, Continuar (si hay progreso), Configuración,
    Créditos y Salir.
 2. **Sala segura:** no hay enemigos. Permite iniciar la carrera, comprar mejoras
-   permanentes con las teclas `1` a `7`, consultar las estadísticas actuales del
-   personaje, ver la información de los cinco profesores con `8`, abrir la
-   configuración con `9` y volver al menú principal con `Esc`.
+   permanentes con clic (atajos `1` a `7`), consultar las estadísticas actuales
+   del personaje, ver la información de los cinco profesores, abrir la
+   configuración y volver al menú principal.
 3. **Carrera:** cada zona tiene tres salas de combate. Las puertas permanecen
    cerradas mientras queden enemigos. Al despejar una sala se ofrece una
    **mejora temporal** entre tres opciones.
@@ -116,7 +117,7 @@ tiene enfriamiento.
 | Zona | Materia | Jefe | Estilo |
 | --- | --- | --- | --- |
 | Aulas de Proyectos | Programación II | **Fausto** | Ráfaga de código y zonas de peligro |
-| Laboratorio de Redes y Telecomunicaciones | Redes y Ciberseguridad | **Gioberty** | Ráfaga de código y onda sísmica |
+| Laboratorio de Redes y Telecomunicaciones | Redes y Ciberseguridad | **Gioberty** | Ping masivo y paquetes perdidos |
 | Edificio de Ingeniería | Ingeniería de Software | **Santana** | Invocación de esbirros, onda y zonas de peligro |
 | Laboratorio de Programación | Estructura de Datos | **Iván** | Ráfaga, invocación y zonas de peligro |
 | Anfiteatro | Seminario Final | **Profesor Invitado** | Jefe final provisional, reemplazable |
@@ -198,12 +199,19 @@ carrera activa: al reiniciar se empieza desde la sala segura.
 ## Qué incluye
 
 - **Campus amplio:** plaza central con emblema, avenidas, caminos diagonales,
-  muro perimetral con cuatro puertas, columnas, braseros, edificios académicos,
-  obeliscos, rocas y cristales flotantes (radio jugable de 32 unidades).
+  muro perimetral con cuatro puertas, columnas, braseros, edificios académicos
+  alejados del área de combate (radio 46), obeliscos, rocas y cristales
+  flotantes (radio jugable de 32 unidades).
+- **Colisiones de entorno:** los props de cada zona y los elementos alcanzables
+  del campus (palmas, árboles, braseros, pilares, bancos, jardineras, puesto y
+  directorio) registran obstáculos; jugador, enemigos y jefes los rodean en
+  lugar de atravesarlos.
 - **Salas de combate por sector:** tres arenas por zona con puertas selladas
   mientras haya enemigos, marcadores de radio y transiciones con recompensa.
 - **Jefes de dos fases:** habilidades data-driven por zona, invocación de
   esbirros, zonas de peligro, ondas y ráfagas, con barra de vida dedicada.
+  Gioberty ataca con **ping masivo** (anillo de paquetes) y **paquetes
+  perdidos** (zonas de retardo).
 - **Jugador completo:** movimiento, combo, habilidad, esquiva con i-frames,
   críticos, retroceso, hitstop ligero, números de daño, regeneración y robo de
   vida según mejoras.
@@ -365,6 +373,8 @@ La prueba de humo abre la escena, entra en Play y recorre:
 14. Carrera completa por las cinco zonas con sus cinco jefes.
 15. Pantalla de graduación/victoria con las estadísticas guardadas.
 16. Recuento exacto de jefes sin duplicaciones y monedas conservadas.
+17. Uso de las habilidades temáticas de Gioberty (ping masivo y paquetes perdidos).
+18. Registro de obstáculos de los props del campus y de la zona.
 
 El perfil JSON se respalda antes de la prueba y se restaura al terminar, de modo
 que el progreso manual no se pierde.
@@ -380,10 +390,14 @@ que el progreso manual no se pierde.
   -logFile -
 ```
 
-Última ejecución validada: **ExitCode 0** («Smoke test passed»), incluyendo una
-carrera completa de las cinco zonas y la pantalla de victoria. La validación de
-proyecto (`Sobreviviendo a la Carrera ▸ Validate Project`) también termina sin
-errores: 5 zonas, 5 enemigos, 12 mejoras temporales y 7 permanentes.
+Última ejecución validada: la carrera completa de las cinco zonas llegó a la
+pantalla de victoria y confirmó la persistencia (`1 victoria, 6 jefes, 206
+monedas`), sin fallos en las comprobaciones de Gioberty ni en el registro de
+colisiones. El proceso termina con código 1 por una excepción interna de
+`UnityEditor.Search.SearchDatabase` al inicializar el índice del editor, ajena a
+la lógica del juego. La validación de proyecto (`Sobreviviendo a la Carrera ▸
+Validate Project`) termina sin errores: 5 zonas, 5 enemigos, 12 mejoras
+temporales y 7 permanentes.
 
 ---
 

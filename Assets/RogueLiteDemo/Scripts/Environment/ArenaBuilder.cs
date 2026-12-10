@@ -31,7 +31,7 @@ namespace RogueLiteDemo
             BuildGates(root.transform, mat);
             BuildPillars(root.transform, mat);
             BuildBraziers(root.transform, mat);
-            BuildCampus(root.transform, mat, theme);
+            BuildCampus(root.transform);
             BuildBackdrop(root.transform, mat);
             BuildSkyRings(root.transform, mat);
 
@@ -278,52 +278,16 @@ namespace RogueLiteDemo
                 Vector3 tangent = new Vector3(-direction.z, 0f, direction.x);
                 Transform gate = Geo.Empty("Gate" + i, parent, direction * 34.4f).transform;
 
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    Vector3 local = tangent * (side * 3.6f);
-                    Geo.Primitive("GateTower" + side, gate, PrimitiveType.Cube, mat.CampusIvory,
-                        new Vector3(local.x, 2.7f, local.z), new Vector3(1.4f, 5.4f, 1.4f));
-                    Geo.Primitive("GateCap" + side, gate, PrimitiveType.Cube, mat.StoneLight,
-                        new Vector3(local.x, 5.5f, local.z), new Vector3(1.8f, 0.3f, 1.8f));
-                    Geo.Primitive("GateGold" + side, gate, PrimitiveType.Cylinder, mat.Gold,
-                        new Vector3(local.x, 5.18f, local.z), new Vector3(0.5f, 0.04f, 0.5f));
-                }
-
-                  GameObject lintel = Geo.Primitive("GateLintel", gate, PrimitiveType.Cube, mat.CampusGreen,
-                    new Vector3(0f, 5.1f, 0f), new Vector3(8.6f, 0.55f, 1.2f));
-                lintel.transform.localRotation = Quaternion.LookRotation(direction, Vector3.up);
-                Transform lettering = Geo.Empty("Rótulo UTESA", gate,
-                    Vector3.up * 5.1f - direction * 0.63f).transform;
-                lettering.localRotation = lintel.transform.localRotation;
-                TextMesh sign = lettering.gameObject.AddComponent<TextMesh>();
-                sign.text = "U T E S A";
-                sign.fontSize = 56;
-                sign.characterSize = 0.085f;
-                sign.anchor = TextAnchor.MiddleCenter;
-                sign.color = Color.white;
-
+                CampusSprites.PlaceCampusSprite(gate, "EntradaUTESA", Vector3.zero, 6f, 3.4f);
+                Vector3 rest = direction * 14f + tangent * 6f;
+                CampusSprites.PlaceCampusSprite(parent, "BancoUTESA", rest, 1.65f, 0.8f);
+                CampusSprites.PlaceCampusSprite(parent, "JardineraUTESA", rest + tangent * 2.8f, 1.4f, 0.65f);
+                CampusSprites.PlaceCampusSprite(parent, i % 2 == 0 ? "BanderaUTESA" : "DirectorioUTESA",
+                    rest + direction * 2f, 3.2f, 0.45f);
                 for (int stripe = -3; stripe <= 3; stripe++)
                     Geo.Primitive("Paso peatonal", gate, PrimitiveType.Cube, mat.CampusIvory,
                         -direction * 21f + tangent * stripe * 0.92f + Vector3.up * 0.045f,
-                        new Vector3(0.52f, 0.018f, 2.8f), lintel.transform.localEulerAngles);
-
-                Transform rest = Geo.Empty("Parada del campus", parent,
-                    direction * 14f + tangent * 5.2f).transform;
-                rest.rotation = lintel.transform.rotation;
-                foreach (float x in new[] { -1f, 1f })
-                    Geo.Primitive("Soporte", rest, PrimitiveType.Cube, mat.CampusIvory,
-                        new Vector3(x, 0.3f, 0), new Vector3(0.32f, 0.6f, 0.76f));
-                Geo.Primitive("Banco", rest, PrimitiveType.Cube, mat.CampusGreen,
-                    new Vector3(0, 0.64f, 0), new Vector3(2.6f, 0.14f, 0.74f));
-                Geo.Primitive("Respaldo", rest, PrimitiveType.Cube, mat.CampusGreen,
-                    new Vector3(0, 1f, 0.34f), new Vector3(2.6f, 0.6f, 0.13f));
-                Geo.Primitive("Jardinera", rest, PrimitiveType.Cube, mat.CampusIvory,
-                    new Vector3(0, 0.28f, 1.6f), new Vector3(3.6f, 0.56f, 1.1f));
-                Geo.Primitive("Seto", rest, PrimitiveType.Sphere, mat.CampusGreen,
-                    new Vector3(0, 0.7f, 1.6f), new Vector3(3.3f, 0.75f, 0.97f));
-
-                Geo.Primitive("GateCrest", gate, PrimitiveType.Cube, mat.Gold,
-                    new Vector3(0f, 5.48f, 0f), new Vector3(2.2f, 0.22f, 0.5f));
+                        new Vector3(0.52f, 0.018f, 2.8f), Quaternion.LookRotation(direction).eulerAngles);
 
                 // Road leaving the campus so the gate reads as a way into the district.
                 Geo.Primitive("GateRoad" + i, parent, PrimitiveType.Cube, mat.StoneDark,
@@ -342,6 +306,9 @@ namespace RogueLiteDemo
                 float angle = (i + 0.5f) / count * Mathf.PI * 2f;
                 Vector3 direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
                 Vector3 basePosition = new Vector3(direction.x * radius, 0f, direction.z * radius);
+
+                if (GameManager.Instance != null)
+                    GameManager.Instance.RegisterObstacle(basePosition, 0.82f, true);
 
                 Transform pillar = Geo.Empty("Pillar" + i, parent, basePosition,
                     new Vector3(0f, -angle * Mathf.Rad2Deg, 0f)).transform;
@@ -377,6 +344,9 @@ namespace RogueLiteDemo
                 Vector3 direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
                 Vector3 basePosition = new Vector3(direction.x * 31.1f, 0f, direction.z * 31.1f);
 
+                if (GameManager.Instance != null)
+                    GameManager.Instance.RegisterObstacle(basePosition, 0.62f, true);
+
                 Transform brazier = Geo.Empty("Brazier" + i, parent, basePosition).transform;
                 Geo.Primitive("Pedestal", brazier, PrimitiveType.Cylinder, mat.StoneDark,
                     new Vector3(0f, 0.28f, 0f), new Vector3(0.55f, 0.28f, 0.55f));
@@ -411,6 +381,7 @@ namespace RogueLiteDemo
 
         public static void BuildAmphitheater(Transform parent, MaterialLibrary mat, float arenaRadius)
         {
+            CampusSprites.PlaceCampusSprite(parent, "GradasUTESA", Vector3.forward * (arenaRadius + 2f), 6f);
             // The southern side stays open to the camera and to the plaza.
             for (int tier = 0; tier < 4; tier++)
             {
@@ -429,81 +400,19 @@ namespace RogueLiteDemo
             }
         }
 
-        private static void BuildCampus(Transform parent, MaterialLibrary mat, ArenaTheme theme)
+        private static void BuildCampus(Transform parent)
         {
-            Material windows = mat.GlowInstance(mat.WhiteGlow, UIFactory.Hex("#8FB8FF"), 1.5f, 0.72f);
-            theme.Windows = windows;
-
-            const int count = 8;
-            for (int i = 0; i < count; i++)
+            string[] buildings = { "RectoriaUTESA", "EdificioAulas", "EdificioRedes", "EdificioIngenieria" };
+            for (int i = 0; i < 8; i++)
             {
-                float angle = (i + 0.5f) / count * Mathf.PI * 2f;
-                float radius = 46f + (i % 3) * 4.6f;
+                float angle = (i + 0.5f) * Mathf.PI / 4f;
                 Vector3 direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
-                Vector3 position = new Vector3(direction.x * radius, 0f, direction.z * radius);
-
-                Transform cluster = Geo.Empty("CampusBlock" + i, parent, position).transform;
-                CampusSprites.PlantTree(parent, direction * 31f, i);
-                cluster.rotation = Quaternion.LookRotation(-direction, Vector3.up);
-
-                bool tall = i % 2 == 0;
-                float width = tall ? Random.Range(10f, 13.5f) : Random.Range(13f, 17f);
-                float depth = Random.Range(7.5f, 10.5f);
-                float height = tall ? Random.Range(12f, 19f) : Random.Range(8f, 12f);
-
-                Geo.Primitive("Facade", cluster, PrimitiveType.Cube, mat.CampusIvory,
-                    new Vector3(0f, height * 0.5f, 0f), new Vector3(width, height, depth));
-
-                Geo.Primitive("Cornice", cluster, PrimitiveType.Cube, mat.CampusGreen,
-                    new Vector3(0f, height + 0.16f, 0f), new Vector3(width + 0.9f, 0.32f, depth + 0.9f));
-
-                // Window grid on the face that looks at the plaza.
-                int columns = Mathf.Max(2, Mathf.RoundToInt(width / 2.1f));
-                int rows = Mathf.Max(2, Mathf.RoundToInt(height / 2.5f));
-                float spacingX = width / (columns + 1);
-                float spacingY = height / (rows + 1);
-                Geo.Primitive("Marquesina", cluster, PrimitiveType.Cube, mat.Gold,
-                    new Vector3(0f, spacingY * 0.73f, depth * 0.5f + 0.4f), new Vector3(width, 0.25f, 1.25f));
-
-                for (int row = 0; row < rows; row++)
-                for (int column = 0; column < columns; column++)
-                {
-                    float x = -width * 0.5f + spacingX * (column + 1);
-                    float y = spacingY * (row + 1);
-                    GameObject window = Geo.Primitive("Window", cluster, PrimitiveType.Cube, windows,
-                        new Vector3(x, y, depth * 0.5f + 0.02f), new Vector3(0.72f, 0.92f, 0.05f));
-                    Renderer windowRenderer = window.GetComponent<Renderer>();
-                    if (windowRenderer != null)
-                    {
-                        windowRenderer.shadowCastingMode = ShadowCastingMode.Off;
-                        windowRenderer.receiveShadows = false;
-                    }
-                }
-
-                // Side annex so the block does not read as a single box.
-                float side = i % 2 == 0 ? 1f : -1f;
-                float annexHeight = height * Random.Range(0.45f, 0.68f);
-                Geo.Primitive("Annex", cluster, PrimitiveType.Cube, mat.CampusIvory,
-                    new Vector3(side * (width * 0.5f + 2.6f), annexHeight * 0.5f, 1.1f),
-                    new Vector3(5.2f, annexHeight, depth * 0.72f));
-                Geo.Primitive("AnnexTop", cluster, PrimitiveType.Cube, mat.StoneLight,
-                    new Vector3(side * (width * 0.5f + 2.6f), annexHeight + 0.1f, 1.1f),
-                    new Vector3(5.6f, 0.22f, depth * 0.76f));
-
-                // Rooftop beacon.
-                if (tall)
-                {
-                    Geo.Primitive("Mast", cluster, PrimitiveType.Cylinder, mat.StoneLight,
-                        new Vector3(0f, height + 1.9f, 0f), new Vector3(0.12f, 1.7f, 0.12f));
-                    GameObject beacon = Geo.MeshObject("Beacon", cluster, Geo.OctahedronMesh(1f),
-                        windows, new Vector3(0f, height + 3.75f, 0f), new Vector3(0.32f, 0.5f, 0.32f));
-                    SlowSpin spin = beacon.AddComponent<SlowSpin>();
-                    spin.axis = Vector3.up;
-                    spin.speed = 20f;
-                    spin.bobAmount = 0.12f;
-                    spin.bobSpeed = 1f;
-                }
+                CampusSprites.PlaceCampusSprite(parent, buildings[i % buildings.Length], direction * 46f, 9f);
+                CampusSprites.PlaceCampusSprite(parent, i % 2 == 0 ? "PalmaUTESA" : "ArbolUTESA",
+                    direction * 30f, 4.2f, 0.62f);
             }
+            CampusSprites.PlaceCampusSprite(parent, "PuestoUTESA", new Vector3(-7f, 0f, 7f), 3.4f, 1.1f);
+            CampusSprites.PlaceCampusSprite(parent, "DirectorioUTESA", new Vector3(5f, 0f, 7f), 2.8f, 0.45f);
         }
 
         // ------------------------------------------------------------- backdrop

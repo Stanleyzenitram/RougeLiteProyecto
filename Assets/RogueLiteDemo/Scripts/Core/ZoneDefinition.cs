@@ -8,7 +8,9 @@ namespace RogueLiteDemo
         CodeBarrage = 0,
         GroundShockwave = 1,
         SummonMinions = 2,
-        DangerZones = 3
+        DangerZones = 3,
+        PacketStorm = 4,
+        LagSpike = 5
     }
 
     /// <summary>
@@ -31,6 +33,8 @@ namespace RogueLiteDemo
         public readonly Color Fog;
         public readonly float BossHealth;
         public readonly float BossDamage;
+        public readonly bool WaitForPreviousSummons;
+        private readonly string[] abilityLabels;
 
         private ZoneDefinition(
             string name,
@@ -45,7 +49,8 @@ namespace RogueLiteDemo
             string ambient,
             string fog,
             float bossHealth,
-            float bossDamage)
+            float bossDamage, bool waitForPreviousSummons = false,
+            string[] abilityLabels = null)
         {
             Name = name;
             ShortName = shortName;
@@ -60,6 +65,8 @@ namespace RogueLiteDemo
             Fog = Hex(fog);
             BossHealth = bossHealth;
             BossDamage = bossDamage;
+            WaitForPreviousSummons = waitForPreviousSummons;
+            this.abilityLabels = abilityLabels;
         }
 
         public static readonly ZoneDefinition[] All =
@@ -75,10 +82,10 @@ namespace RogueLiteDemo
             new ZoneDefinition(
                 "LABORATORIO DE REDES Y TELECOMUNICACIONES", "REDES",
                 "GIOBERTY", "REDES Y CIBERSEGURIDAD", "PING MASIVO",
-                new[] { BossAbility.CodeBarrage, BossAbility.GroundShockwave },
+                new[] { BossAbility.PacketStorm, BossAbility.LagSpike },
                 false, 1,
                 "#54E0C0", "#17323A", "#071318",
-                560f, 17f),
+                560f, 17f, abilityLabels: new[] { "PING MASIVO", "PAQUETES PERDIDOS" }),
 
             new ZoneDefinition(
                 "EDIFICIO DE INGENIERÍA", "INGENIERÍA",
@@ -94,7 +101,7 @@ namespace RogueLiteDemo
                 new[] { BossAbility.CodeBarrage, BossAbility.SummonMinions, BossAbility.DangerZones },
                 false, 3,
                 "#FFD45C", "#2B2340", "#100A1C",
-                640f, 19f),
+                640f, 19f, waitForPreviousSummons: true),
 
             new ZoneDefinition(
                 "ANFITEATRO", "ANFITEATRO",
@@ -150,6 +157,14 @@ namespace RogueLiteDemo
             return order;
         }
 
+        public string AbilityLabel(BossAbility ability)
+        {
+            int index = System.Array.IndexOf(Abilities, ability);
+            if (index >= 0 && abilityLabels != null && index < abilityLabels.Length)
+                return abilityLabels[index];
+            return AbilityName(ability);
+        }
+
         public static string AbilityName(BossAbility ability)
         {
             switch (ability)
@@ -158,6 +173,8 @@ namespace RogueLiteDemo
                 case BossAbility.GroundShockwave: return "ONDA DE PRESIÓN";
                 case BossAbility.SummonMinions: return "INVOCACIÓN";
                 case BossAbility.DangerZones: return "ZONAS DE ERROR";
+                case BossAbility.PacketStorm: return "TORMENTA DE PAQUETES";
+                case BossAbility.LagSpike: return "PAQUETES PERDIDOS";
                 default: return "ATAQUE";
             }
         }

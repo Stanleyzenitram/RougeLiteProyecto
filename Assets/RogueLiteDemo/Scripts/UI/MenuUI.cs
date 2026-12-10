@@ -147,11 +147,11 @@ namespace RogueLiteDemo
 
             string[] options =
             {
-                "1   NUEVA PARTIDA",
-                "2   CONTINUAR",
-                "3   CONFIGURACIÓN",
-                "4   CRÉDITOS",
-                "5   SALIR"
+                "Nueva partida",
+                "Continuar",
+                "Configuración",
+                "Créditos",
+                "Salir"
             };
 
             System.Action[] actions = { game.EnterSafeRoom, game.EnterSafeRoom, game.OpenSettings, ShowCredits, game.QuitGame };
@@ -175,7 +175,7 @@ namespace RogueLiteDemo
             }
 
             Label(panel, "Hint",
-                "HAZ CLIC EN UNA OPCIÓN O USA LAS TECLAS 1–5",
+                "Elige una opción para empezar.",
                 11, Muted, new Vector2(0f, -276f), new Vector2(800f, 20f),
                 TextAnchor.MiddleCenter, FontStyle.Bold);
 
@@ -211,15 +211,6 @@ namespace RogueLiteDemo
                 UpgradeType type = (UpgradeType)i;
                 UIFactory.MakeButton(row, () => game.TryBuy(type));
 
-                Image badge = UIFactory.Image(row.transform, "Key", UIFactory.Rounded,
-                    new Color(Gold.r, Gold.g, Gold.b, 0.9f), true);
-                UIFactory.Place(badge.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-                    new Vector2(14f, 0f), new Vector2(28f, 28f));
-
-                Text key = UIFactory.Text(badge.transform, "KeyText", (i + 1).ToString(), 15,
-                    new Color(0.06f, 0.05f, 0.02f), TextAnchor.MiddleCenter, FontStyle.Bold);
-                UIFactory.Stretch(key.rectTransform, 0f, 0f, 0f, 0f);
-
                 upgradeNames[i] = Label(row.transform, "Name", MetaProgress.Name((UpgradeType)i), 16,
                     Ivory, new Vector2(56f, 0f), new Vector2(280f, 20f), TextAnchor.MiddleLeft,
                     FontStyle.Bold);
@@ -241,10 +232,10 @@ namespace RogueLiteDemo
                 upgradeCosts[i].rectTransform.pivot = new Vector2(1f, 0.5f);
             }
 
-            UIFactory.ActionButton(panel, "Iniciar carrera [Enter]", -400, -314, 245, game.StartRunFromSafeRoom);
-            UIFactory.ActionButton(panel, "Profesores [8]", -130, -314, 245, ShowProfessors);
-            UIFactory.ActionButton(panel, "Configuración [9]", 140, -314, 245, game.OpenSettings);
-            UIFactory.ActionButton(panel, "Menú [Esc]", 410, -314, 225, game.EnterMainMenu);
+            UIFactory.ActionButton(panel, "Iniciar carrera", -400, -314, 245, game.StartRunFromSafeRoom);
+            UIFactory.ActionButton(panel, "Profesores", -130, -314, 245, ShowProfessors);
+            UIFactory.ActionButton(panel, "Configuración", 140, -314, 245, game.OpenSettings);
+            UIFactory.ActionButton(panel, "Menú", 410, -314, 225, game.EnterMainMenu);
         }
 
         private void BuildPause()
@@ -256,10 +247,10 @@ namespace RogueLiteDemo
 
             string[] options =
             {
-                "1   CONTINUAR CARRERA",
-                "2   CONFIGURACIÓN",
-                "3   ABANDONAR CARRERA",
-                "4   VOLVER AL MENÚ PRINCIPAL"
+                "Continuar carrera",
+                "Configuración",
+                "Abandonar carrera",
+                "Volver al menú principal"
             };
 
             System.Action[] actions = { game.ResumeRun, game.OpenSettings, game.EnterSafeRoom, game.EnterMainMenu };
@@ -298,15 +289,6 @@ namespace RogueLiteDemo
                 int index = i;
                 UIFactory.MakeButton(card, () => game.ChooseUpgrade(index));
 
-                Image badge = UIFactory.Image(card.transform, "Key", UIFactory.Rounded,
-                    new Color(Gold.r, Gold.g, Gold.b, 0.92f), true);
-                UIFactory.Place(badge.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                    new Vector2(0f, -18f), new Vector2(44f, 44f));
-
-                Text key = UIFactory.Text(badge.transform, "KeyText", (i + 1).ToString(), 22,
-                    new Color(0.06f, 0.05f, 0.02f), TextAnchor.MiddleCenter, FontStyle.Bold);
-                UIFactory.Stretch(key.rectTransform, 0f, 0f, 0f, 0f);
-
                 offerNames[i] = Label(card.transform, "Name", "MEJORA", 20, Ivory,
                     new Vector2(0f, 114f), new Vector2(330f, 48f), TextAnchor.MiddleCenter,
                     FontStyle.Bold);
@@ -320,7 +302,7 @@ namespace RogueLiteDemo
                     FontStyle.Bold);
             }
 
-            Label(panel, "Hint", "PULSA 1, 2 O 3 PARA ELEGIR  ·  LA MEJORA SE PIERDE AL TERMINAR LA CARRERA",
+            Label(panel, "Hint", "Elige una tarjeta. Su efecto dura hasta el final de esta carrera.",
                 12, Green, new Vector2(0f, -288f), new Vector2(1100f, 22f),
                 TextAnchor.MiddleCenter, FontStyle.Bold);
         }
@@ -334,7 +316,7 @@ namespace RogueLiteDemo
 
             soundLabel = UIFactory.ActionButton(panel, "Sonido", 0, 65, 480, game.ToggleMute);
             shakeLabel = UIFactory.ActionButton(panel, "Sacudida de cámara", 0, -5, 480, game.ToggleScreenShake);
-            UIFactory.ActionButton(panel, "Volver [Esc]", 0, -160, 240, game.CloseSettings);
+            UIFactory.ActionButton(panel, "Volver", 0, -160, 240, game.CloseSettings);
         }
 
         private void BuildCredits()
@@ -349,13 +331,16 @@ namespace RogueLiteDemo
                 "Cada zona representa un edificio del campus y cada jefe es un\n" +
                 "profesor con un patrón de ataque distinto.\n\n" +
                 "DISEÑO Y PROGRAMACIÓN  ·  PROYECTO UTESA\n" +
+                "Stanley Martinez 1-20-0001\n" +
+                "Raidimil xx-xx-xxxx\n" +
+                "Christopher Payero xx-xx-xxxxx\n\n" +
                 "MOTOR  ·  UNITY\n" +
-                "ARTE  ·  PLACEHOLDERS GENERADOS EN TIEMPO DE EJECUCIÓN\n\n" +
+                "ARTE  ·  SPRITES DEL CAMPUS Y DE LOS PROFESORES\n\n" +
                 "Gracias por jugar. La carrera recién empieza.",
                 15, Ivory, new Vector2(0f, -10f), new Vector2(760f, 330f),
                 TextAnchor.MiddleCenter);
 
-            UIFactory.ActionButton(panel, "Volver [Esc]", 0, -248, 240, () => ShowMainMenu(MetaProgress.HasProgress));
+            UIFactory.ActionButton(panel, "Volver", 0, -248, 240, () => ShowMainMenu(MetaProgress.HasProgress));
         }
 
         private void BuildProfessors()
@@ -380,7 +365,7 @@ namespace RogueLiteDemo
                 {
                     if (a > 0)
                         abilities += "  ·  ";
-                    abilities += ZoneDefinition.AbilityName(zone.Abilities[a]);
+                    abilities += zone.AbilityLabel(zone.Abilities[a]);
                 }
 
                 Text name = Label(row.transform, "Name",
@@ -399,7 +384,7 @@ namespace RogueLiteDemo
                 detail.rectTransform.pivot = new Vector2(0f, 0.5f);
             }
 
-            UIFactory.ActionButton(panel, "Volver a la sala segura [Esc]", 0, -336, 360, ShowSafeRoom);
+            UIFactory.ActionButton(panel, "Volver a la sala segura", 0, -336, 360, ShowSafeRoom);
         }
 
         // ------------------------------------------------------------- show / hide
@@ -574,8 +559,8 @@ namespace RogueLiteDemo
             bool muted = game != null && game.Audio != null && game.Audio.Muted;
             bool shake = SaveManager.Data == null || SaveManager.Data.screenShake;
 
-            soundLabel.text = $"[1] Sonido: {(muted ? "silenciado" : "activado")}";
-            shakeLabel.text = $"[2] Sacudida de cámara: {(shake ? "activada" : "desactivada")}";
+            soundLabel.text = $"Sonido: {(muted ? "silenciado" : "activado")}";
+            shakeLabel.text = $"Sacudida de cámara: {(shake ? "activada" : "desactivada")}";
         }
 
         public void RefreshOfferStacks()

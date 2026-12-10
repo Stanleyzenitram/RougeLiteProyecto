@@ -63,6 +63,7 @@ namespace RogueLiteDemo
             string[] sheetsByZone = { "Fausto", "Gioberty", "Santana", "Ivan" };
             professor = boss;
             professorFrames = Frames(sheetsByZone[boss.Zone.ThemeId], 4, 7);
+            transform.localScale *= 1.45f;
             tint = Color.white;
             face.sprite = professorFrames[0];
         }
@@ -85,6 +86,20 @@ namespace RogueLiteDemo
         }
 
         public static void ResetCache() => sheets.Clear();
+
+        public static void PlaceCampusSprite(Transform parent, string piece, Vector3 position, float height,
+            float collisionRadius = 0f)
+        {
+            var go = new GameObject(piece, typeof(SpriteRenderer));
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            go.transform.localRotation = Quaternion.Euler(42f, 0f, 0f);
+            go.transform.localScale = Vector3.one * height;
+            go.GetComponent<SpriteRenderer>().sprite = Frames(piece)[0];
+
+            if (collisionRadius > 0f && GameManager.Instance != null)
+                GameManager.Instance.RegisterObstacle(go.transform.position, collisionRadius, true);
+        }
 
         private void LateUpdate()
         {

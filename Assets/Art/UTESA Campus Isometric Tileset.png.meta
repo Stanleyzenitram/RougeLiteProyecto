@@ -1,0 +1,1142 @@
+fileFormatVersion: 2
+guid: fc2ef1ee0b8cc1d488dbe18dc76536a2
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5379237213345560606
+    second: UTESA Campus Isometric Tileset_0
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 0
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_0
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 675
+        width: 355
+        height: 331
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e7c9ff314c1955b0800000000000000
+      internalID: -5379237213345560606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_1
+      rect:
+        serializedVersion: 2
+        x: 397
+        y: 712
+        width: 287
+        height: 280
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af02321b1c9386b49885a3059d5f033e
+      internalID: 924184991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_2
+      rect:
+        serializedVersion: 2
+        x: 695
+        y: 700
+        width: 281
+        height: 300
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 666545aea1bc668448280c58a2210323
+      internalID: 34530442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_3
+      rect:
+        serializedVersion: 2
+        x: 793
+        y: 482
+        width: 183
+        height: 224
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f385b4e43116d884b85027170b96b88f
+      internalID: -2133478497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_4
+      rect:
+        serializedVersion: 2
+        x: 969
+        y: 760
+        width: 15
+        height: 9
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b3db476e08cc9147809a6c50e376f18
+      internalID: -2107711231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_5
+      rect:
+        serializedVersion: 2
+        x: 981
+        y: 498
+        width: 143
+        height: 195
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0824f08632c7c241a52c5dae1678927
+      internalID: 257339370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_6
+      rect:
+        serializedVersion: 2
+        x: 987
+        y: 708
+        width: 263
+        height: 284
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8350b65ae6d734d4e949b8f543859ef5
+      internalID: 321624084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_7
+      rect:
+        serializedVersion: 2
+        x: 1256
+        y: 761
+        width: 280
+        height: 239
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 3, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5df440d32983eec41a2207b7f399fa95
+      internalID: 1375622449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_10
+      rect:
+        serializedVersion: 2
+        x: 267
+        y: 492
+        width: 219
+        height: 181
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 884e99efb19ebb6429b9928a1ed5bc4f
+      internalID: 1245304544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_11
+      rect:
+        serializedVersion: 2
+        x: 495
+        y: 317
+        width: 293
+        height: 372
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5742a984d4439de4e9a530ddf88a03e6
+      internalID: 229160677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_12
+      rect:
+        serializedVersion: 2
+        x: 1131
+        y: 504
+        width: 122
+        height: 183
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f015583db7a63740ab148a443153512
+      internalID: 962505755
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_13
+      rect:
+        serializedVersion: 2
+        x: 1263
+        y: 543
+        width: 117
+        height: 114
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5be86e3918ce94b4fa900fb203a71e29
+      internalID: -2082703133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_14
+      rect:
+        serializedVersion: 2
+        x: 1393
+        y: 544
+        width: 111
+        height: 97
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2cac6c97bc7964740be4739b6655f929
+      internalID: -110298641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_17
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 448
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f149835ff584437468f3e1ff035b58da
+      internalID: 934823074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_19
+      rect:
+        serializedVersion: 2
+        x: 367
+        y: 302
+        width: 167
+        height: 197
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f890fd9bcbecf3a479209082bed7bebe
+      internalID: 686184703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_20
+      rect:
+        serializedVersion: 2
+        x: 685
+        y: 308
+        width: 101
+        height: 189
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f4eb8e80f954b443b2b5d93c449116f
+      internalID: -1908992162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_21
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 326
+        width: 132
+        height: 133
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db775a8a965710145b37c57216338c6f
+      internalID: -1112444000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_22
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 344
+        width: 99
+        height: 115
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82d6892997c31a5439ae495e697070ab
+      internalID: 1530644032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_23
+      rect:
+        serializedVersion: 2
+        x: 1063
+        y: 290
+        width: 125
+        height: 197
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd89477e5b8a22648b39ec00b6d932c6
+      internalID: 861982905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_24
+      rect:
+        serializedVersion: 2
+        x: 1229
+        y: 317
+        width: 86
+        height: 160
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbbc8293a2a0abd4cab6c2b23e20617b
+      internalID: 674931766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_25
+      rect:
+        serializedVersion: 2
+        x: 1341
+        y: 294
+        width: 177
+        height: 199
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22c43918aa9f1ea409781113be72c714
+      internalID: -275553621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_26
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 336
+        width: 122
+        height: 101
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cac3c5b9cf89f354cbc9c3091bad0f83
+      internalID: 251043197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_28
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 160
+        width: 125
+        height: 127
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c220679ddc866374da04f11a330cf905
+      internalID: -1988448285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_29
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 146
+        width: 238
+        height: 153
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0ec5a49c1f622e4399b12ec18133c54
+      internalID: -1208072970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_30
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 146
+        width: 241
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa58a528f1c1a754ba88f3b0c40056f3
+      internalID: 703031927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_31
+      rect:
+        serializedVersion: 2
+        x: 629
+        y: 146
+        width: 367
+        height: 155
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c2c6312357a8b740a63475493a7e71c
+      internalID: -106988841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_32
+      rect:
+        serializedVersion: 2
+        x: 1007
+        y: 158
+        width: 132
+        height: 122
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2ccf611997940248939ce3aa24c8336
+      internalID: 187819656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_33
+      rect:
+        serializedVersion: 2
+        x: 1148
+        y: 176
+        width: 247
+        height: 105
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf84fb85e80d9fb4992640e05cd2a953
+      internalID: -595100847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_34
+      rect:
+        serializedVersion: 2
+        x: 1407
+        y: 178
+        width: 115
+        height: 96
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d8268995c930314dacc0b352176adbc
+      internalID: 2013248963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_35
+      rect:
+        serializedVersion: 2
+        x: 429
+        y: 31
+        width: 53
+        height: 114
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09ff5e7fbd5042744943faa1b49252ea
+      internalID: 1041338004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_36
+      rect:
+        serializedVersion: 2
+        x: 1069
+        y: 26
+        width: 149
+        height: 125
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16019bfac17a7d54c9483eb1778c9a11
+      internalID: 195811802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_37
+      rect:
+        serializedVersion: 2
+        x: 1173
+        y: 145
+        width: 17
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ff261416f5780c48a0b8257264cdb1b
+      internalID: 1217920524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_38
+      rect:
+        serializedVersion: 2
+        x: 1217
+        y: 28
+        width: 90
+        height: 137
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8bde5fc550a56ed458736b9347fd8961
+      internalID: 1131662840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_39
+      rect:
+        serializedVersion: 2
+        x: 13
+        y: 24
+        width: 403
+        height: 113
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03840dd43ef6cb0488035ec577ab6bdf
+      internalID: 309918340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_40
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 36
+        width: 70
+        height: 93
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7efe85b83f192eb4cb0163c23f772f6a
+      internalID: 1929165943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_41
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 18
+        width: 127
+        height: 117
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0bc3ddf453adad84ea3cab5b5e11a669
+      internalID: -421001978
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_42
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 17
+        width: 203
+        height: 122
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24a3b2898af36324c945cbd161b25b00
+      internalID: -86879544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_43
+      rect:
+        serializedVersion: 2
+        x: 929
+        y: 0
+        width: 109
+        height: 131
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ffeed6f3fbe15048a527c7767676b89
+      internalID: 1949402544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_44
+      rect:
+        serializedVersion: 2
+        x: 1312
+        y: 24
+        width: 97
+        height: 145
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d5c5cef8a7225b44960b0da1b2e0ba4
+      internalID: -1917820976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_45
+      rect:
+        serializedVersion: 2
+        x: 1417
+        y: 27
+        width: 109
+        height: 133
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32f5ffbcf3802564c9c2bd68cf0f66a0
+      internalID: 180276040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_8
+      rect:
+        serializedVersion: 2
+        x: 7
+        y: 465
+        width: 242
+        height: 213
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c35bd26184c7a184aa75c3d6271cab3d
+      internalID: -1783124684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_9
+      rect:
+        serializedVersion: 2
+        x: 121
+        y: 328
+        width: 98
+        height: 118
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36366f976986a87468408520d870d138
+      internalID: -1369676270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UTESA Campus Isometric Tileset_15
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 326
+        width: 138
+        height: 129
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 101b0617d6318cb488f33719d32ef2ba
+      internalID: -2111937291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: d46e00b3f04c76a4ca6ea5c1bb19dd3b
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      UTESA Campus Isometric Tileset_0: -5379237213345560606
+      UTESA Campus Isometric Tileset_1: 924184991
+      UTESA Campus Isometric Tileset_10: 1245304544
+      UTESA Campus Isometric Tileset_11: 229160677
+      UTESA Campus Isometric Tileset_12: 962505755
+      UTESA Campus Isometric Tileset_13: -2082703133
+      UTESA Campus Isometric Tileset_14: -110298641
+      UTESA Campus Isometric Tileset_15: -2111937291
+      UTESA Campus Isometric Tileset_16: -103799036
+      UTESA Campus Isometric Tileset_17: 934823074
+      UTESA Campus Isometric Tileset_18: -1191079950
+      UTESA Campus Isometric Tileset_19: 686184703
+      UTESA Campus Isometric Tileset_2: 34530442
+      UTESA Campus Isometric Tileset_20: -1908992162
+      UTESA Campus Isometric Tileset_21: -1112444000
+      UTESA Campus Isometric Tileset_22: 1530644032
+      UTESA Campus Isometric Tileset_23: 861982905
+      UTESA Campus Isometric Tileset_24: 674931766
+      UTESA Campus Isometric Tileset_25: -275553621
+      UTESA Campus Isometric Tileset_26: 251043197
+      UTESA Campus Isometric Tileset_27: -409603757
+      UTESA Campus Isometric Tileset_28: -1988448285
+      UTESA Campus Isometric Tileset_29: -1208072970
+      UTESA Campus Isometric Tileset_3: -2133478497
+      UTESA Campus Isometric Tileset_30: 703031927
+      UTESA Campus Isometric Tileset_31: -106988841
+      UTESA Campus Isometric Tileset_32: 187819656
+      UTESA Campus Isometric Tileset_33: -595100847
+      UTESA Campus Isometric Tileset_34: 2013248963
+      UTESA Campus Isometric Tileset_35: 1041338004
+      UTESA Campus Isometric Tileset_36: 195811802
+      UTESA Campus Isometric Tileset_37: 1217920524
+      UTESA Campus Isometric Tileset_38: 1131662840
+      UTESA Campus Isometric Tileset_39: 309918340
+      UTESA Campus Isometric Tileset_4: -2107711231
+      UTESA Campus Isometric Tileset_40: 1929165943
+      UTESA Campus Isometric Tileset_41: -421001978
+      UTESA Campus Isometric Tileset_42: -86879544
+      UTESA Campus Isometric Tileset_43: 1949402544
+      UTESA Campus Isometric Tileset_44: -1917820976
+      UTESA Campus Isometric Tileset_45: 180276040
+      UTESA Campus Isometric Tileset_5: 257339370
+      UTESA Campus Isometric Tileset_6: 321624084
+      UTESA Campus Isometric Tileset_7: 1375622449
+      UTESA Campus Isometric Tileset_8: -1783124684
+      UTESA Campus Isometric Tileset_9: -1369676270
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

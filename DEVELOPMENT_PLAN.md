@@ -3,6 +3,38 @@
 Documento vivo del proyecto. Se actualiza al final de cada fase. Todo el texto
 de interfaz y documentación se mantiene en español.
 
+### Pulido de combate, campus y colisiones
+
+- Gioberty estrena ataques propios de redes: **PING MASIVO** (anillo de paquetes
+  que se alterna entre oleadas) y **PAQUETES PERDIDOS** (zonas de retardo que
+  caen alrededor del jugador). Las etiquetas se configuran por zona con
+  `abilityLabels`, sin renombrar las habilidades compartidas.
+- Los edificios académicos se alejaron al radio 46 y se redujeron a altura 9
+  para que no tapen la arena; palmas y árboles quedaron en el radio 30. Las
+  puertas, gradas, bancos y jardineras conservan su posición.
+- `GameManager` mantiene un registro de obstáculos persistentes (palmas,
+  árboles, braseros, pilares, bancos, jardineras y mobiliario del campus) y
+  temporales (props de zona). `ClampCombat` empuja al jugador, enemigos y jefes
+  fuera de ellos después de limitar el radio de combate.
+- `DemoSmokeTest` comprueba que Gioberty use `PacketStorm`/`LagSpike` y que los
+  props registren al menos cinco obstáculos.
+- La copia de validación compila sin errores y la carrera completa vuelve a
+  terminar en victoria (6 jefes, 206 monedas). El proceso aún sale con código 1
+  por la excepción conocida de `UnityEditor.Search.SearchDatabase`.
+
+### Campus UTESA: actualización jugable
+
+- Se recortaron las piezas del campus y las animaciones de los cuatro profesores
+  desde las hojas con transparencia de `Assets/Art`. El invitado final conserva
+  su diseño provisional.
+- Los menús muestran acciones sin números; los atajos de teclado se conservan.
+  Créditos incluye los tres integrantes con las matrículas facilitadas.
+- Radios de combate: 14,5 unidades en salas y 18,5 en jefes. Iván omite su
+  invocación mientras haya esbirros vivos de la anterior.
+- La prueba de cinco zonas llegó a victoria y comprobó el bloqueo de
+  invocaciones. El proceso registró una excepción de `UnityEditor.Search`
+  al inicializar su índice y terminó con código 1.
+
 ### Actualización: interfaz y arte jugable
 
 - Las opciones de menú, compras y recompensas aceptan clic y conservan sus atajos.
@@ -60,8 +92,9 @@ reiniciar ni eliminar recursos.
   de datos (`Estudiante agotado`, `Error de compilación`, `Virus informático`,
   `Firewall`, `Proyecto atrasado`), incluidos élites.
 - **Jefes**: controlador con dos fases, habilidades por zona (ráfaga de código,
-  onda sísmica, invocación de esbirros, zonas de peligro), telegrafías y
-  recompensas. El quinto jefe usa `PROFESOR INVITADO` como nombre provisional.
+  onda de presión, ping masivo, paquetes perdidos, invocación de esbirros, zonas
+  de peligro), telegrafías y recompensas. El quinto jefe usa `PROFESOR INVITADO`
+  como nombre provisional.
 - **Zonas**: cinco definiciones (proyectos, redes, ingeniería, programación y
   anfiteatro final). El anfiteatro siempre va al final; las intermedias se
   barajan manteniendo un recorrido lineal válido.
@@ -173,9 +206,9 @@ reiniciar ni eliminar recursos.
 
 ### Fase 5 — Validación (completada)
 
-- Compilación batch de Unity sin errores (ExitCode 0).
+- Compilación batch de Unity sin errores en esa fase.
 - Smoke test del flujo completo, muerte/reinicio, persistencia JSON y carrera
-  completa de las cinco zonas hasta la victoria (ExitCode 0).
+  completa de las cinco zonas hasta la victoria en esa fase.
 - `Validate Project` sin errores: 5 zonas, 5 enemigos, 12 mejoras temporales y 7
   permanentes.
 - `Setup Project` ejecutado en batch; creó `DifficultySettings` y confirmó que es
@@ -225,16 +258,17 @@ idempotentes:
 
 ## 6. Registro de validación
 
-- **Compilación batch:** ExitCode 0, sin `error CS`.
-- **Smoke test (`DemoSmokeTest.RunBatch`):** ExitCode 0. Recorre menú, sala
+- **Compilación batch (última copia de validación):** sin `error CS`.
+- **Smoke test (`DemoSmokeTest.RunBatch`, última ejecución):** recorre menú, sala
   segura, profesores, configuración, carrera con semilla fija, combate, monedas,
   mejora temporal, jefe, avance de zona, muerte, reinicio y una carrera completa
-  de cinco zonas hasta la pantalla de victoria. Confirma además la persistencia
-  del perfil tras recargar desde disco y restaura el JSON original al terminar.
-  Salida: `[RogueLiteDemo] Smoke test passed.`
-- **Validate Project:** ExitCode 0, aviso opcional de `DifficultySettings`
-  eliminado tras ejecutar `Setup Project`. Resultado: 5 zonas, 5 enemigos, 12
-  mejoras temporales y 7 permanentes.
+  de cinco zonas hasta la pantalla de victoria. Confirma la persistencia
+  (`1 victoria, 6 jefes, 206 monedas`), que Gioberty usa `PacketStorm`/`LagSpike`
+  y que los props registran obstáculos. El proceso termina con código 1 por una
+  excepción de `UnityEditor.Search.SearchDatabase` al inicializar el índice del
+  editor; no hubo fallos en las comprobaciones del juego.
+- **Validate Project:** sin errores. Resultado: 5 zonas, 5 enemigos, 12 mejoras
+  temporales y 7 permanentes.
 - **Setup Project:** ejecutado en batch; la escena existente no se modificó y se
   creó `Assets/RogueLiteDemo/Resources/DifficultySettings.asset`.
 - **Corrección validada:** los jefes se contaban dos veces (al morir y al cerrar
@@ -245,5 +279,5 @@ idempotentes:
   comprueba el aumento de monedas y que el JSON se haya escrito. `CoinPickup`
   limita la vida del efecto (1,6 s) y cobra la moneda al morir o al terminar la
   carrera, de modo que nunca se pierde ni se duplica.
-- **Validación previa:** smoke test batch con código de salida 0 y mensaje
-  `[RogueLiteDemo] Smoke test passed.`
+- **Validación previa (fase anterior):** smoke test batch con código de salida 0
+  y mensaje `[RogueLiteDemo] Smoke test passed.`

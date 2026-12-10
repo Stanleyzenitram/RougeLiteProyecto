@@ -72,6 +72,7 @@ namespace RogueLiteDemo
 
         public Vector3 RoomCenter => roomCenter;
         public float RoomRadius => roomRadius;
+        public int ObstacleCount => staticObstacles.Count + zoneObstacles.Count;
 
         public Health ActiveEnemyHealth
         {
@@ -122,7 +123,9 @@ namespace RogueLiteDemo
         private readonly List<TemporaryUpgrade> upgradeOffers = new List<TemporaryUpgrade>();
 
         private Vector3 roomCenter;
-        private float roomRadius = 12.5f;
+        private const float CombatRoomRadius = 14.5f;
+        private const float BossRoomRadius = 18.5f;
+        private float roomRadius = CombatRoomRadius;
         private float spawnTimer;
         private float hitStopTimer;
         private bool roomCombatActive;
@@ -136,6 +139,17 @@ namespace RogueLiteDemo
         private Material roomMarkerMaterial;
         private Material roomGateMaterial;
         private readonly List<GameObject> roomGates = new List<GameObject>();
+
+        private struct Obstacle
+        {
+            public Vector3 Center;
+            public float Radius;
+        }
+
+        // Static furniture survives zone rebuilds; zone props are replaced with
+        // every ZoneProps.Rebuild call.
+        private readonly List<Obstacle> staticObstacles = new List<Obstacle>();
+        private readonly List<Obstacle> zoneObstacles = new List<Obstacle>();
 
         public static GameManager Create(Transform parent)
         {
@@ -676,7 +690,7 @@ namespace RogueLiteDemo
             ZoneKills = RoomIndex * RoomQuota;
 
             roomCenter = RoomCenterFor(RoomIndex);
-            roomRadius = 12.5f;
+            roomRadius = CombatRoomRadius;
             roomCombatActive = true;
             spawnTimer = 1.25f;
             Phase = RunPhase.Playing;
@@ -886,7 +900,7 @@ namespace RogueLiteDemo
 
             Phase = RunPhase.Boss;
             roomCenter = Vector3.zero;
-            roomRadius = 16f;
+            roomRadius = BossRoomRadius;
             roomCombatActive = false;
             BuildRoomMarkers(true);
             SetRoomOpen(false);
@@ -914,9 +928,13 @@ namespace RogueLiteDemo
                 Audio.Play(Sfx.Wave, 1f);
         }
 
+        // SpawnBoss clears the room first; during this encounter every tracked enemy is a summon.
+        public bool CanSummonMinions => Boss != null &&
+            (!Boss.Zone.WaitForPreviousSummons || enemies.Count == 0);
+
         public void SpawnBossMinions(int count)
         {
-            if (Boss == null || count <= 0)
+            if (count <= 0 || !CanSummonMinions)
                 return;
 
             for (int i = 0; i < count; i++)
@@ -949,7 +967,7 @@ namespace RogueLiteDemo
                 float distance = UnityEngine.Random.Range(roomRadius * 0.35f, roomRadius * 0.82f);
                 Vector3 point = roomCenter + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance;
                 if (Vector3.Distance(point, origin) > 5.5f)
-                    return point;
+                    return ClampCombat(point, 0.8f);
             }
 
             return ClampCombat(roomCenter + Vector3.forward * (roomRadius * 0.6f), 1.5f);
@@ -1249,15 +1267,80 @@ namespace RogueLiteDemo
             return ClampCombat(position, margin);
         }
 
+        public void ClearZoneObstacles()
+        {
+            zoneObstacles.Clear();
+        }
+
+        public void RegisterObstacle(Vector3 center, float radius, bool persistent = false)
+        {
+            if (radius <= 0.01f)
+                return;
+
+            Obstacle obstacle = new Obstacle
+            {
+                Center = new Vector3(center.x, 0f, center.z),
+                Radius = radius
+            };
+            (persistent ? staticObstacles : zoneObstacles).Add(obstacle);
+        }
+
         private Vector3 ClampCombat(Vector3 position, float margin)
         {
-            if ((Phase == RunPhase.Playing || Phase == RunPhase.Boss ||
-                 Phase == RunPhase.Clear || Phase == RunPhase.Upgrade) && roomRadius > 0.5f)
+            bool inRoom = (Phase == RunPhase.Playing || Phase == RunPhase.Boss ||
+                           Phase == RunPhase.Clear || Phase == RunPhase.Upgrade) && roomRadius > 0.5f;
+            Vector3 center = inRoom ? roomCenter : Vector3.zero;
+            float radius = Mathf.Max(1f, (inRoom ? roomRadius : ArenaRadius) - margin);
+
+            for (int pass = 0; pass < 2; pass++)
             {
-                return ClampCircle(position, roomCenter, Mathf.Max(1f, roomRadius - margin));
+                position = ClampCircle(position, center, radius);
+                position = ResolveObstacles(position, 0.42f);
             }
 
-            return ClampCircle(position, Vector3.zero, Mathf.Max(1f, ArenaRadius - margin));
+            return ClampCircle(position, center, radius);
+        }
+
+        private Vector3 ResolveObstacles(Vector3 position, float bodyRadius)
+        {
+            for (int pass = 0; pass < 3; pass++)
+            {
+                bool moved = PushOut(staticObstacles, ref position, bodyRadius);
+                moved |= PushOut(zoneObstacles, ref position, bodyRadius);
+                if (!moved)
+                    break;
+            }
+
+            return position;
+        }
+
+        private static bool PushOut(List<Obstacle> obstacles, ref Vector3 position, float bodyRadius)
+        {
+            bool moved = false;
+            for (int i = 0; i < obstacles.Count; i++)
+            {
+                Obstacle obstacle = obstacles[i];
+                float dx = position.x - obstacle.Center.x;
+                float dz = position.z - obstacle.Center.z;
+                float minimum = obstacle.Radius + bodyRadius;
+                float sqr = dx * dx + dz * dz;
+                if (sqr >= minimum * minimum)
+                    continue;
+
+                float distance = Mathf.Sqrt(sqr);
+                if (distance < 0.001f)
+                {
+                    dx = 1f;
+                    dz = 0f;
+                    distance = 1f;
+                }
+
+                position.x = obstacle.Center.x + dx / distance * minimum;
+                position.z = obstacle.Center.z + dz / distance * minimum;
+                moved = true;
+            }
+
+            return moved;
         }
 
         private static Vector3 ClampCircle(Vector3 position, Vector3 center, float radius)
